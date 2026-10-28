@@ -14,7 +14,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     [Header("Movement")]
-    [SerializeField] private float walkSpeed = 3.5f;
+    [Tooltip("3 m/s pairs with the walk clip (authored at 2 m/s) played at 1.5x.")]
+    [SerializeField] private float walkSpeed = 3f;
     [SerializeField] private float sprintSpeed = 6.5f;
     [Tooltip("How fast planar speed changes, in units/sec².")]
     [SerializeField] private float acceleration = 20f;
