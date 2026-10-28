@@ -50,6 +50,12 @@ public class RunClockLabel : MonoBehaviour
             label.color = Color.red;
             return;
         }
+        if (runner != null && runner.State == GameRunner.RunState.Intermission)
+        {
+            label.text = $"LEG {runner.CurrentLeg + 1} COMPLETE";
+            label.color = Color.white;
+            return;
+        }
         if (runner != null && runner.State == GameRunner.RunState.Complete)
         {
             label.text = "RUN COMPLETE";

@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class GameRunner : MonoBehaviour
 {
-    public enum RunState { Idle, Running, Dead, Complete }
+    public enum RunState { Idle, Running, Dead, Intermission, Complete }
 
     [Header("References")]
     [SerializeField] private PlayerController player;
@@ -18,6 +18,8 @@ public class GameRunner : MonoBehaviour
     [SerializeField] private Hazard[] hazards;
     [Tooltip("Optional. Plays when a hazard kills the player, before the leg restarts.")]
     [SerializeField] private DeathReplay deathReplay;
+    [Tooltip("Optional. Runs between legs: an NPC set piece and a title card, then the next leg.")]
+    [SerializeField] private LegHandoff legHandoff;
 
     [Header("Run")]
     [SerializeField] private float[] legSeconds = { 90f, 70f, 50f, 35f };
@@ -125,7 +127,17 @@ public class GameRunner : MonoBehaviour
 
         if (CurrentLeg + 1 < legSeconds.Length)
         {
-            StartLeg(CurrentLeg + 1);
+            int next = CurrentLeg + 1;
+            if (legHandoff != null)
+            {
+                // The handoff starts the next leg itself, behind its title card.
+                State = RunState.Intermission;
+                legHandoff.Play(next, legSeconds[CurrentLeg], legSeconds[next]);
+            }
+            else
+            {
+                StartLeg(next);
+            }
         }
         else
         {

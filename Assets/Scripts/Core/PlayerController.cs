@@ -40,6 +40,8 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDead { get; private set; }
     public bool IsSprinting { get; private set; }
+    /// <summary>When false, movement input is ignored (gravity still applies). Used for cutscenes.</summary>
+    public bool InputEnabled { get; set; } = true;
     public float WalkSpeed => walkSpeed;
     public float SprintSpeed => sprintSpeed;
 
@@ -63,8 +65,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        Vector3 moveDirection = ReadMoveDirection();
-        IsSprinting = moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
+        Vector3 moveDirection = InputEnabled ? ReadMoveDirection() : Vector3.zero;
+        IsSprinting = InputEnabled && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
         float targetSpeed = IsSprinting ? sprintSpeed : walkSpeed;
 
         // Ease planar velocity toward the target so starts and stops aren't instant.

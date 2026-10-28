@@ -52,6 +52,10 @@ public class LateralSweepHazard : Hazard
     public override HazardArchetype Archetype => HazardArchetype.LateralSweep;
     public override Transform ReplayFocus => body != null ? body.transform : transform;
 
+    /// <summary>World-space start and end of the sweep (body rest position to path end).</summary>
+    public Vector3 PathStartWorld => body.transform.parent != null ? body.transform.parent.TransformPoint(restLocalPosition) : restLocalPosition;
+    public Vector3 PathEndWorld => pathEnd.position;
+
     protected override void Awake()
     {
         restLocalPosition = body.transform.localPosition;
