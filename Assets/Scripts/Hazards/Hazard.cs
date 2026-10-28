@@ -27,6 +27,10 @@ public abstract class Hazard : MonoBehaviour
     [Tooltip("How long the hazard stays dangerous after firing.")]
     [SerializeField] private float lethalSeconds = 1.2f;
 
+    [Header("Static tell")]
+    [Tooltip("The always-visible sign of this hazard (rust streak, crack, etc). Highlighted in the death replay.")]
+    [SerializeField] private TellHighlight tell;
+
     [Header("Arming cue")]
     [SerializeField] private AudioSource armingAudio;
     [SerializeField] private ParticleSystem armingParticles;
@@ -36,6 +40,8 @@ public abstract class Hazard : MonoBehaviour
     public event Action<Hazard> Spent;
 
     public abstract HazardArchetype Archetype { get; }
+
+    public TellHighlight Tell => tell;
 
     public State CurrentState { get; private set; } = State.Dormant;
     /// <summary>Result of this leg's arm roll. If false, tripping the volume does nothing.</summary>

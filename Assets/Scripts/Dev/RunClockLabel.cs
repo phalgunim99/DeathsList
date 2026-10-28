@@ -38,6 +38,12 @@ public class RunClockLabel : MonoBehaviour
     {
         if (clock == null || label == null) return;
 
+        if (runner != null && runner.Replay != null && runner.Replay.IsPlaying)
+        {
+            label.text = $"REPLAY  {runner.Replay.PlaybackSpeed:0.##}x\nWatch the glowing tell. Any key to skip";
+            label.color = new Color(1f, 0.6f, 0.25f);
+            return;
+        }
         if (runner != null && runner.State == GameRunner.RunState.Dead)
         {
             label.text = "DEAD\n" + runner.LastDeathCause;

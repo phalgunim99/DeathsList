@@ -16,6 +16,8 @@ public class GameRunner : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     [Tooltip("Leave empty to collect every Hazard in the scene on Awake.")]
     [SerializeField] private Hazard[] hazards;
+    [Tooltip("Optional. Plays when a hazard kills the player, before the leg restarts.")]
+    [SerializeField] private DeathReplay deathReplay;
 
     [Header("Run")]
     [SerializeField] private float[] legSeconds = { 90f, 70f, 50f, 35f };
@@ -35,6 +37,7 @@ public class GameRunner : MonoBehaviour
     public int CurrentLeg { get; private set; }
     public int LegCount => legSeconds.Length;
     public string LastDeathCause { get; private set; } = "";
+    public DeathReplay Replay => deathReplay;
 
     private Coroutine restartRoutine;
 
@@ -74,6 +77,8 @@ public class GameRunner : MonoBehaviour
             StopCoroutine(restartRoutine);
             restartRoutine = null;
         }
+        if (deathReplay != null && deathReplay.IsPlaying)
+            deathReplay.Stop();
 
         CurrentLeg = Mathf.Clamp(legIndex, 0, legSeconds.Length - 1);
 
@@ -90,8 +95,11 @@ public class GameRunner : MonoBehaviour
         LegStarted?.Invoke(CurrentLeg);
     }
 
-    /// <summary>Kills the player, stops the clock, and restarts the current leg after a pause.</summary>
-    public void KillPlayer(string cause = "")
+    /// <summary>
+    /// Kills the player and stops the clock. If a hazard did it, plays the death replay
+    /// first; otherwise restarts the current leg after a short pause.
+    /// </summary>
+    public void KillPlayer(string cause = "", Hazard killer = null)
     {
         if (State != RunState.Running) return;
 
@@ -101,7 +109,10 @@ public class GameRunner : MonoBehaviour
         clock.Pause();
         PlayerKilled?.Invoke(cause);
 
-        restartRoutine = StartCoroutine(RestartAfterDelay());
+        bool replaying = deathReplay != null && killer != null
+                         && deathReplay.Play(player, killer, () => StartLeg(CurrentLeg));
+        if (!replaying)
+            restartRoutine = StartCoroutine(RestartAfterDelay());
     }
 
     /// <summary>Finishes the current leg and starts the next one, or ends the run after the last.</summary>

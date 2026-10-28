@@ -33,7 +33,7 @@ public class KillVolume : MonoBehaviour
         if (runner.Player == null || runner.Player.IsDead) return;
 
         if (VolumeOverlap.Contains(box, runner.PlayerCollider))
-            runner.KillPlayer(hazard.name);
+            runner.KillPlayer(hazard.name, hazard);
     }
 
     private void OnDrawGizmos()
