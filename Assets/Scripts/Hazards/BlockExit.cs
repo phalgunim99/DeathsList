@@ -28,6 +28,6 @@ public class BlockExit : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        VolumeOverlap.DrawGizmo(GetComponent<BoxCollider>(), new Color(0.2f, 1f, 0.4f));
+        VolumeOverlap.DrawGizmo(GetComponent<Collider>(), new Color(0.2f, 1f, 0.4f));
     }
 }

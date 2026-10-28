@@ -43,6 +43,9 @@ public abstract class Hazard : MonoBehaviour
 
     public TellHighlight Tell => tell;
 
+    /// <summary>What the death replay camera frames. Override to point at the moving part.</summary>
+    public virtual Transform ReplayFocus => transform;
+
     public State CurrentState { get; private set; } = State.Dormant;
     /// <summary>Result of this leg's arm roll. If false, tripping the volume does nothing.</summary>
     public bool WillArmThisLeg { get; private set; }
@@ -98,6 +101,10 @@ public abstract class Hazard : MonoBehaviour
     {
         switch (CurrentState)
         {
+            case State.Dormant:
+                WhileDormant();
+                break;
+
             case State.Armed:
                 stateTimer -= Time.deltaTime;
                 WhileArmed(1f - Mathf.Clamp01(stateTimer / ArmSeconds));
@@ -106,9 +113,16 @@ public abstract class Hazard : MonoBehaviour
 
             case State.Firing:
                 stateTimer -= Time.deltaTime;
+                WhileFiring(1f - Mathf.Clamp01(stateTimer / lethalSeconds));
                 if (stateTimer <= 0f) EnterSpent();
                 break;
         }
+    }
+
+    /// <summary>Ends the lethal window now, e.g. a vehicle that has come to rest.</summary>
+    protected void EndFiringEarly()
+    {
+        if (CurrentState == State.Firing) EnterSpent();
     }
 
     // Private on purpose: the only way to Firing is through Armed, so the cue always plays first.
@@ -147,12 +161,16 @@ public abstract class Hazard : MonoBehaviour
 
     /// <summary>Restore the dormant look and position.</summary>
     protected virtual void OnResetForLeg() { }
+    /// <summary>Called every frame while Dormant, for animated static tells (e.g. a slight roll).</summary>
+    protected virtual void WhileDormant() { }
     /// <summary>The cue just started.</summary>
     protected virtual void OnArmed() { }
     /// <summary>Called every frame while Armed. progress goes 0 to 1 as firing approaches.</summary>
     protected virtual void WhileArmed(float progress) { }
     /// <summary>The hazard becomes lethal now.</summary>
     protected abstract void OnFired();
+    /// <summary>Called every frame while Firing. progress goes 0 to 1 across the lethal window.</summary>
+    protected virtual void WhileFiring(float progress) { }
     /// <summary>The lethal window has ended.</summary>
     protected virtual void OnSpent() { }
 

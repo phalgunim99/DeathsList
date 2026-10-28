@@ -147,12 +147,13 @@ public class DeathReplay : MonoBehaviour
     /// <summary>Points the replay camera at the player, the hazard and its tell, pulled back and clear of walls.</summary>
     private void FrameShot(Transform player, Hazard killer)
     {
+        Transform hazardFocus = killer.ReplayFocus != null ? killer.ReplayFocus : killer.transform;
         SetTarget(0, player, 1f, 1f);
-        SetTarget(1, killer.transform, 1f, 1.2f);
+        SetTarget(1, hazardFocus, 1f, 1.2f);
         SetTarget(2, killer.Tell != null ? killer.Tell.transform : null, 0.7f, 1f);
 
-        Vector3 focus = (player.position + killer.transform.position) * 0.5f;
-        Vector3 across = player.position - killer.transform.position;
+        Vector3 focus = (player.position + hazardFocus.position) * 0.5f;
+        Vector3 across = player.position - hazardFocus.position;
         across.y = 0f;
         if (across.sqrMagnitude < 0.25f) across = -player.forward; // player right under it: look from behind
         Vector3 direction = Quaternion.Euler(0f, sideAngle, 0f) * across.normalized;

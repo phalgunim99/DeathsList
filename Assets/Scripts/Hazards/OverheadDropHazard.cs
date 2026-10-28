@@ -26,6 +26,7 @@ public class OverheadDropHazard : Hazard
     private Quaternion restLocalRotation;
 
     public override HazardArchetype Archetype => HazardArchetype.OverheadDrop;
+    public override Transform ReplayFocus => body != null ? body.transform : transform;
 
     protected override void Awake()
     {

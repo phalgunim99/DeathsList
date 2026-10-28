@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>Trigger placed up-street of a hazard. When the player enters, the hazard arms.</summary>
-[RequireComponent(typeof(BoxCollider))]
+[RequireComponent(typeof(Collider))]
 public class ArmingVolume : MonoBehaviour
 {
     [SerializeField] private Hazard hazard;
@@ -9,12 +9,12 @@ public class ArmingVolume : MonoBehaviour
 
     private void Reset()
     {
-        GetComponent<BoxCollider>().isTrigger = true;
+        GetComponent<Collider>().isTrigger = true;
     }
 
     private void Awake()
     {
-        GetComponent<BoxCollider>().isTrigger = true;
+        GetComponent<Collider>().isTrigger = true;
         if (hazard == null)
             Debug.LogWarning($"{name}: no hazard assigned.", this);
     }
@@ -29,14 +29,14 @@ public class ArmingVolume : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        var box = GetComponent<BoxCollider>();
-        VolumeOverlap.DrawGizmo(box, gizmoColor);
+        var volume = GetComponent<Collider>();
+        VolumeOverlap.DrawGizmo(volume, gizmoColor);
 
         // Show which hazard this volume arms.
         if (hazard != null)
         {
             Gizmos.color = gizmoColor;
-            Gizmos.DrawLine(box.bounds.center, hazard.transform.position);
+            Gizmos.DrawLine(volume.bounds.center, hazard.transform.position);
             Gizmos.DrawWireSphere(hazard.transform.position, 0.25f);
         }
     }

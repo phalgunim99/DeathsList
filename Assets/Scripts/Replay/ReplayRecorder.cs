@@ -21,6 +21,7 @@ public class ReplayRecorder : MonoBehaviour
     private PlayerController player;
     private Vector3[] positions;   // [frame * trackedCount + track]
     private Quaternion[] rotations;
+    private Vector3[] scales;      // so effects that grow (e.g. a fireball) replay correctly
     private float[] frameTimes;
     private int capacity;
     private int newest = -1;
@@ -55,6 +56,7 @@ public class ReplayRecorder : MonoBehaviour
         capacity = Mathf.CeilToInt(bufferSeconds / Time.fixedDeltaTime) + 1;
         positions = new Vector3[capacity * tracked.Length];
         rotations = new Quaternion[capacity * tracked.Length];
+        scales = new Vector3[capacity * tracked.Length];
         frameTimes = new float[capacity];
     }
 
@@ -80,6 +82,7 @@ public class ReplayRecorder : MonoBehaviour
             Transform t = tracked[i];
             positions[baseIndex + i] = t.localPosition;
             rotations[baseIndex + i] = t.localRotation;
+            scales[baseIndex + i] = t.localScale;
         }
         frameTimes[newest] = Time.fixedTime;
         if (count < capacity) count++;
@@ -118,6 +121,7 @@ public class ReplayRecorder : MonoBehaviour
             t.SetLocalPositionAndRotation(
                 Vector3.LerpUnclamped(positions[baseA + i], positions[baseB + i], blend),
                 Quaternion.SlerpUnclamped(rotations[baseA + i], rotations[baseB + i], blend));
+            t.localScale = Vector3.LerpUnclamped(scales[baseA + i], scales[baseB + i], blend);
         }
     }
 
