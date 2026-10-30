@@ -53,11 +53,25 @@ public class LateralSweepHazard : Hazard
     public override Transform ReplayFocus => body != null ? body.transform : transform;
 
     /// <summary>World-space start and end of the sweep (body rest position to path end).</summary>
-    public Vector3 PathStartWorld => body.transform.parent != null ? body.transform.parent.TransformPoint(restLocalPosition) : restLocalPosition;
+    public Vector3 PathStartWorld
+    {
+        get
+        {
+            // Before Awake (in the editor, or when the spawner validates at startup) the body is still at rest.
+            if (!awake) return body.transform.position;
+            return body.transform.parent != null ? body.transform.parent.TransformPoint(restLocalPosition) : restLocalPosition;
+        }
+    }
     public Vector3 PathEndWorld => pathEnd.position;
+    public Rigidbody Body => body;
+    public float Acceleration => acceleration;
+    public float MaxSpeed => maxSpeed;
+
+    private bool awake;
 
     protected override void Awake()
     {
+        awake = true;
         restLocalPosition = body.transform.localPosition;
         restLocalRotation = body.transform.localRotation;
         Vector3 toEnd = pathEnd.localPosition - restLocalPosition;

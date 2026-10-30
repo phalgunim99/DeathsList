@@ -21,6 +21,10 @@ public class GameRunner : MonoBehaviour
     [Tooltip("Optional. Runs between legs: an NPC set piece and a title card, then the next leg.")]
     [SerializeField] private LegHandoff legHandoff;
 
+    [Header("Hazard density")]
+    [Tooltip("How densely the HazardSpawner fills each route between the hand-placed hazards.")]
+    [SerializeField] private HazardDensity hazardDensity = new HazardDensity();
+
     [Header("Run")]
     [SerializeField] private float[] legSeconds = { 90f, 70f, 50f, 35f };
     [Tooltip("Pause after death before the leg restarts.")]
@@ -40,6 +44,7 @@ public class GameRunner : MonoBehaviour
     public int LegCount => legSeconds.Length;
     public string LastDeathCause { get; private set; } = "";
     public DeathReplay Replay => deathReplay;
+    public HazardDensity Density => hazardDensity;
 
     private Coroutine restartRoutine;
 

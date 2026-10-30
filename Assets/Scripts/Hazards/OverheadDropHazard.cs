@@ -27,6 +27,9 @@ public class OverheadDropHazard : Hazard
 
     public override HazardArchetype Archetype => HazardArchetype.OverheadDrop;
     public override Transform ReplayFocus => body != null ? body.transform : transform;
+    public Rigidbody Body => body;
+    /// <summary>Initial downward speed on release, in m/s.</summary>
+    public float DropImpulse => dropImpulse;
 
     protected override void Awake()
     {

@@ -7,6 +7,11 @@ public class ArmingVolume : MonoBehaviour
     [SerializeField] private Hazard hazard;
     [SerializeField] private Color gizmoColor = new Color(1f, 0.85f, 0.1f);
 
+    public Hazard Target => hazard;
+
+    /// <summary>Points this volume at a hazard. Used when hazards are spawned at runtime.</summary>
+    public void SetTarget(Hazard target) => hazard = target;
+
     private void Reset()
     {
         GetComponent<Collider>().isTrigger = true;

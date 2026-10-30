@@ -59,6 +59,7 @@ public class Npc : MonoBehaviour
     public bool IsDead { get; private set; }
     public bool IsDoomed => doomed;
     public Vector3 DeathMark => deathMark;
+    public Vector3[] IdlePoints => idlePoints;
 
     private void Awake()
     {

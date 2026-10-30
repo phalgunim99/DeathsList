@@ -80,6 +80,36 @@ public class PlayerCamera : MonoBehaviour
             : Mathf.MoveTowards(currentDistance, allowed, returnSpeed * Time.deltaTime);
 
         transform.SetPositionAndRotation(shoulder + back * currentDistance, rotation);
+        ApplyShake();
+    }
+
+    // ---- Camera shake (e.g. something heavy coming from behind) ----
+
+    private float shakeAmplitude;
+    private float shakeUntil;
+    private float shakeDuration = 1f;
+
+    /// <summary>Shakes the camera for <paramref name="duration"/> seconds, fading out. Stronger requests win.</summary>
+    public void AddShake(float amplitude, float duration)
+    {
+        float remaining = Mathf.Max(0f, shakeUntil - Time.time);
+        float current = remaining > 0f ? shakeAmplitude * remaining / shakeDuration : 0f;
+        if (amplitude < current) return;
+        shakeAmplitude = amplitude;
+        shakeDuration = Mathf.Max(0.01f, duration);
+        shakeUntil = Time.time + duration;
+    }
+
+    public float CurrentShake => Time.time < shakeUntil ? shakeAmplitude * (shakeUntil - Time.time) / shakeDuration : 0f;
+
+    private void ApplyShake()
+    {
+        float amount = CurrentShake;
+        if (amount <= 0f) return;
+        float t = Time.time * 22f;
+        Vector3 offset = new Vector3(Mathf.PerlinNoise(t, 0.1f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * 2f * amount;
+        transform.position += transform.rotation * offset;
+        transform.rotation *= Quaternion.Euler(offset.y * 6f, offset.x * 6f, 0f);
     }
 
     /// <summary>How far a sphere can travel from origin along direction before hitting level geometry.</summary>

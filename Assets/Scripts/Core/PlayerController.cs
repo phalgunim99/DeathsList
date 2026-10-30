@@ -70,8 +70,12 @@ public class PlayerController : MonoBehaviour
         float targetSpeed = IsSprinting ? sprintSpeed : walkSpeed;
 
         // Ease planar velocity toward the target so starts and stops aren't instant.
+        // On a slide (e.g. ice) steering is reduced and an outside push is added.
+        bool sliding = Time.time < slideUntil;
+        float control = sliding ? slideControl : 1f;
         Vector3 targetVelocity = moveDirection * targetSpeed;
-        planarVelocity = Vector3.MoveTowards(planarVelocity, targetVelocity, acceleration * Time.deltaTime);
+        planarVelocity = Vector3.MoveTowards(planarVelocity, targetVelocity, acceleration * control * Time.deltaTime);
+        Vector3 push = sliding ? slidePush : Vector3.zero;
 
         if (moveDirection.sqrMagnitude > 0.01f)
         {
@@ -84,7 +88,7 @@ public class PlayerController : MonoBehaviour
             verticalVelocity = groundedStickForce;
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector3 motion = planarVelocity + Vector3.up * verticalVelocity;
+        Vector3 motion = planarVelocity + push + Vector3.up * verticalVelocity;
         controller.Move(motion * Time.deltaTime);
 
         // Measure what actually happened, so walking into a wall reads as slow.
@@ -105,6 +109,26 @@ public class PlayerController : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(reference.forward, Vector3.up).normalized;
         Vector3 right = Vector3.ProjectOnPlane(reference.right, Vector3.up).normalized;
         return forward * input.y + right * input.x;
+    }
+
+    private Vector3 slidePush;
+    private float slideControl = 1f;
+    private float slideUntil;
+
+    /// <summary>True while an outside push (e.g. ice) is acting on the player.</summary>
+    public bool IsSliding => Time.time < slideUntil;
+
+    /// <summary>
+    /// Pushes the player with a world-space velocity and reduces steering (0 = none, 1 = full)
+    /// for <paramref name="hold"/> seconds. Call every physics step while the push should last.
+    /// </summary>
+    public void ApplySlide(Vector3 push, float control, float hold)
+    {
+        if (IsDead) return;
+        push.y = 0f;
+        slidePush = push;
+        slideControl = Mathf.Clamp01(control);
+        slideUntil = Time.time + hold;
     }
 
     /// <summary>Stops all movement and input until Revive is called.</summary>
@@ -131,6 +155,7 @@ public class PlayerController : MonoBehaviour
         verticalVelocity = 0f;
         turnVelocity = 0f;
         PlanarSpeed = 0f;
+        slideUntil = 0f;
         IsDead = false;
         Revived?.Invoke();
     }

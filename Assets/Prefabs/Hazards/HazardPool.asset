@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fb5fb4b2d63540d4a7b14d26fe7a479, type: 3}
+  m_Name: HazardPool
+  m_EditorClassIdentifier: Assembly-CSharp::HazardPool
+  entries:
+  - label: ScaffoldBoards_3m5
+    prefab: {fileID: 4808998554159653651, guid: f2e9d915f791c4ed3a8b1e22d6bd595b, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 4.0999985
+    topHeight: 6
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: Grate_3m5
+    prefab: {fileID: 5085382551327295555, guid: 27202c0c2682b4653ac970d65d568773, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 4.4000015
+    topHeight: 0.02
+    layer: 0
+    hasOwnArming: 1
+    mirrorable: 1
+    heightJitter: 0
+  - label: Gas_3m5
+    prefab: {fileID: 5627097344366670146, guid: 58cc994f8d27f4d5293d1667b7a79732, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 4.5949974
+    topHeight: 1.24
+    layer: 0
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: Girder_3m5
+    prefab: {fileID: 1430806374298086120, guid: b8d91e50e2aac43bb8b1bb4c6384b4a1, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 3
+    topHeight: 6.125
+    layer: 2
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: GlassCanopy_3m5
+    prefab: {fileID: 4704308281231334380, guid: e532aaea9fdd141f9aaf56fc8211646b, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 4.1100006
+    topHeight: 5.6147842
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 1
+  - label: LiveCable_Wall
+    prefab: {fileID: 4164023872841931650, guid: ab9521e0c90964764a1f1a90c5c1e8f5, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 1
+    wallSide: -1
+    footprintLength: 3.0496788
+    topHeight: 3.1
+    layer: 0
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: SteamFloorVent_3m5
+    prefab: {fileID: 7782498119854930286, guid: 06529514f36ee42e0892a4e3d537b8fa, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 2.8559723
+    topHeight: 0.9
+    layer: 0
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: ScaffoldCollapse_3m5
+    prefab: {fileID: 5309193705332464432, guid: 446dbdef2edcf4c2a81a595746837e18, type: 3}
+    weight: 1
+    templateWidth: 3.5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 2.314392
+    topHeight: 4.6
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: Grate_5m
+    prefab: {fileID: 5125757824545436253, guid: 58c4e315d21c0424d96746a94be3d187, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 4.399994
+    topHeight: 0.02
+    layer: 0
+    hasOwnArming: 1
+    mirrorable: 1
+    heightJitter: 0
+  - label: SteamWallVent
+    prefab: {fileID: 4978750346424026523, guid: 0fc7a1c62cfaa405e9f48acb3860e24a, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 1
+    wallSide: -1
+    footprintLength: 3.059967
+    topHeight: 0.9
+    layer: 0
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: ScaffoldCollapse_5m
+    prefab: {fileID: 7431953196331206409, guid: 6189eba155d04435d81123b51f37c268, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 2.1143951
+    topHeight: 3.6
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: LiveCable_Wall_B
+    prefab: {fileID: 6547897471399417721, guid: 5998c4f7328404e948dd587fe9db2c0f, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 1
+    wallSide: 1
+    footprintLength: 3.1496735
+    topHeight: 2.8999999
+    layer: 0
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: Girder_5m
+    prefab: {fileID: 5756529831166352587, guid: 4c98c6117bab344278aaee11cb839266, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 3
+    topHeight: 3.875
+    layer: 2
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: CargoTrailer_5m
+    prefab: {fileID: 5397167108305079316, guid: de9bef40533bd4bab89befea25443bb2, type: 3}
+    weight: 1
+    templateWidth: 5
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 5.199997
+    topHeight: 2.5
+    layer: 2
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: Grate_12m
+    prefab: {fileID: 5045009534649908466, guid: 5e96c5ed3ec1a438ba5d5d0afb269b3b, type: 3}
+    weight: 1
+    templateWidth: 12
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 13.400002
+    topHeight: 0.028338809
+    layer: 0
+    hasOwnArming: 1
+    mirrorable: 1
+    heightJitter: 0
+  - label: RunawayVan_12m
+    prefab: {fileID: 2104468491314328529, guid: b8cb94c15921244aa952715ff7842483, type: 3}
+    weight: 1
+    templateWidth: 12
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 3.370407
+    topHeight: 2.275
+    layer: 2
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: GlassAwning_12m
+    prefab: {fileID: 3238915484045396744, guid: 9a4ecb14767284f78ba760e5e4403936, type: 3}
+    weight: 1
+    templateWidth: 12
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 8.959999
+    topHeight: 4.909724
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 1
+  - label: CargoFlatbed_12m
+    prefab: {fileID: 6108680729491781860, guid: fc4d7cbf00da440588e35f35d742ebfd, type: 3}
+    weight: 1
+    templateWidth: 12
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 7.919998
+    topHeight: 2.7
+    layer: 2
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: CraneLoad_12m
+    prefab: {fileID: 1801485511813044568, guid: 180fcb7ff1ab744df8efc2f62f72f3ff, type: 3}
+    weight: 1
+    templateWidth: 12
+    wallAttached: 0
+    wallSide: -1
+    footprintLength: 1.6000061
+    topHeight: 18.3
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 0
+  - label: ACUnit_Wall
+    prefab: {fileID: 7314415489073494838, guid: d54f4e3aa04cc480398e4bfe56dfbd20, type: 3}
+    weight: 1
+    templateWidth: 8
+    wallAttached: 1
+    wallSide: 1
+    footprintLength: 1.300003
+    topHeight: 4.85
+    layer: 1
+    hasOwnArming: 0
+    mirrorable: 1
+    heightJitter: 1

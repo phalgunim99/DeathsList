@@ -16,6 +16,22 @@ public class RouteGroup : MonoBehaviour
     public string DisplayName => displayName;
     public Hazard[] Hazards => hazards;
 
+    /// <summary>Adds hazards placed at runtime (e.g. by the HazardSpawner) to this route.</summary>
+    public void AddHazards(System.Collections.Generic.IEnumerable<Hazard> extra)
+    {
+        var list = new System.Collections.Generic.List<Hazard>(hazards ?? new Hazard[0]);
+        list.AddRange(extra);
+        hazards = list.ToArray();
+    }
+
+    /// <summary>Removes hazards (e.g. a rejected procedural layout).</summary>
+    public void RemoveHazards(System.Collections.Generic.ICollection<Hazard> remove)
+    {
+        var list = new System.Collections.Generic.List<Hazard>(hazards ?? new Hazard[0]);
+        list.RemoveAll(h => h == null || remove.Contains(h));
+        hazards = list.ToArray();
+    }
+
     /// <summary>Number of dormant hazards on this route that won their arm roll.</summary>
     public int ArmedCount()
     {

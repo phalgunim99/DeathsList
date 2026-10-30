@@ -36,6 +36,7 @@ public class AreaDenialHazard : Hazard
 
     public override HazardArchetype Archetype => HazardArchetype.AreaDenial;
     public override Transform ReplayFocus => fireball != null ? fireball : transform;
+    public float LethalRadius => lethalRadius;
 
     protected override void OnResetForLeg()
     {
