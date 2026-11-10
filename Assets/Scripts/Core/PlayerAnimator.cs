@@ -37,6 +37,18 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private float minPlaybackRate = 0.75f;
     [SerializeField] private float maxPlaybackRate = 1.5f;
 
+    [Header("Crouch (procedural, Humanoid IK on the idle/walk clips)")]
+    [Tooltip("How far the hips drop when fully crouched, in metres.")]
+    [SerializeField] private float crouchDepth = 0.42f;
+    [Tooltip("Forward lean of the torso when fully crouched, in degrees.")]
+    [SerializeField] private float crouchLean = 20f;
+    [Tooltip("How far in front of the hips the knees are pushed.")]
+    [SerializeField] private float kneeForward = 0.55f;
+    [Tooltip("How wide apart the knees sit.")]
+    [SerializeField] private float kneeSpread = 0.14f;
+    [Tooltip("How strongly the head stays level to look ahead while leaning.")]
+    [Range(0f, 1f)] [SerializeField] private float keepHeadLevel = 0.8f;
+
     [Header("Footsteps")]
     [SerializeField] private AudioClip[] footstepClips;
     [SerializeField] private AudioClip landClip;
@@ -101,6 +113,54 @@ public class PlayerAnimator : MonoBehaviour
             ? Mathf.Lerp(1f, walkRate, speed / walk)
             : Mathf.Lerp(walkRate, runRate, Mathf.InverseLerp(walk, sprint, speed));
         return Mathf.Clamp(rate, minPlaybackRate, maxPlaybackRate);
+    }
+
+    /// <summary>
+    /// There is no crouch clip in Starter Assets or the character pack, so the crouch is built here:
+    /// the hips drop and the torso leans while the feet stay where the idle/walk clip put them, which
+    /// bends the knees (pushed forward by IK hints). The head keeps looking ahead. Needs IK Pass on the
+    /// base layer of the Animator Controller.
+    /// </summary>
+    private void OnAnimatorIK(int layerIndex)
+    {
+        if (player == null) return;
+        float c = player.CrouchAmount;
+        if (c <= 0.001f) return;
+
+        // Animated foot goals (on the ground), read before the body moves.
+        Vector3 leftFoot = animator.GetIKPosition(AvatarIKGoal.LeftFoot);
+        Vector3 rightFoot = animator.GetIKPosition(AvatarIKGoal.RightFoot);
+        Quaternion leftRot = animator.GetIKRotation(AvatarIKGoal.LeftFoot);
+        Quaternion rightRot = animator.GetIKRotation(AvatarIKGoal.RightFoot);
+
+        Transform t = transform;
+        float eased = c * c * (3f - 2f * c);
+        animator.bodyPosition -= Vector3.up * (crouchDepth * eased);
+        animator.bodyRotation = Quaternion.AngleAxis(crouchLean * eased, t.right) * animator.bodyRotation;
+
+        animator.SetIKPosition(AvatarIKGoal.LeftFoot, leftFoot);
+        animator.SetIKPosition(AvatarIKGoal.RightFoot, rightFoot);
+        animator.SetIKRotation(AvatarIKGoal.LeftFoot, leftRot);
+        animator.SetIKRotation(AvatarIKGoal.RightFoot, rightRot);
+        foreach (var goal in new[] { AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot })
+        {
+            animator.SetIKPositionWeight(goal, c);
+            animator.SetIKRotationWeight(goal, c);
+        }
+
+        Vector3 hips = animator.bodyPosition;
+        Vector3 knee = hips + t.forward * kneeForward - Vector3.up * 0.15f;
+        animator.SetIKHintPosition(AvatarIKHint.LeftKnee, knee - t.right * kneeSpread);
+        animator.SetIKHintPosition(AvatarIKHint.RightKnee, knee + t.right * kneeSpread);
+        animator.SetIKHintPositionWeight(AvatarIKHint.LeftKnee, c);
+        animator.SetIKHintPositionWeight(AvatarIKHint.RightKnee, c);
+
+        Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
+        if (head != null)
+        {
+            animator.SetLookAtWeight(c * keepHeadLevel, 0f, 1f, 0f, 0.6f);
+            animator.SetLookAtPosition(head.position + t.forward * 10f);
+        }
     }
 
     private void OnKilled()

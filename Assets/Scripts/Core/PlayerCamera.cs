@@ -15,6 +15,22 @@ public class PlayerCamera : MonoBehaviour
     [SerializeField] private float shoulderOffset = 0.6f;
     [SerializeField] private float distance = 3.5f;
 
+    [Header("Crouch")]
+    [Tooltip("How far the third-person pivot drops when fully crouched.")]
+    [SerializeField] private float crouchPivotDrop = 0.6f;
+
+    [Header("First person")]
+    [SerializeField] private bool firstPerson = false;
+    [SerializeField] private KeyCode toggleViewKey = KeyCode.V;
+    [Tooltip("Eye height when standing.")]
+    [SerializeField] private float eyeHeight = 1.62f;
+    [Tooltip("Eye height when fully crouched.")]
+    [SerializeField] private float crouchEyeHeight = 1.05f;
+    [Tooltip("How far in front of the body's centre the eyes sit.")]
+    [SerializeField] private float eyeForward = 0.12f;
+    [SerializeField] private float firstPersonMinPitch = -80f;
+    [SerializeField] private float firstPersonMaxPitch = 80f;
+
     [Header("Look")]
     [SerializeField] private float mouseSensitivity = 3f;
     [SerializeField] private bool invertY = false;
@@ -37,14 +53,24 @@ public class PlayerCamera : MonoBehaviour
     private float currentDistance;
     private readonly RaycastHit[] hits = new RaycastHit[16];
 
+    private PlayerController controller;
+    private Renderer[] bodyRenderers;
+    private bool bodyHidden;
+
     public float Yaw => yaw;
     public float Pitch => pitch;
+    public bool IsFirstPerson => firstPerson;
 
     private void Start()
     {
         if (target != null)
+        {
             yaw = target.eulerAngles.y;
+            controller = target.GetComponent<PlayerController>();
+            bodyRenderers = target.GetComponentsInChildren<Renderer>(true);
+        }
         currentDistance = distance;
+        SetBodyHidden(firstPerson);
 
         if (lockCursor)
         {
@@ -57,15 +83,30 @@ public class PlayerCamera : MonoBehaviour
     {
         if (target == null) return;
 
+        if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
+
         yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
         float pitchInput = Input.GetAxis("Mouse Y") * mouseSensitivity;
         pitch += invertY ? -pitchInput : pitchInput;
-        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+        pitch = Mathf.Clamp(pitch, firstPerson ? firstPersonMinPitch : minPitch, firstPerson ? firstPersonMaxPitch : maxPitch);
 
         // Unity's X rotation is positive-down, so negate to make positive pitch look up.
         Quaternion rotation = Quaternion.Euler(-pitch, yaw, 0f);
+        float crouch = controller != null ? controller.CrouchAmount : 0f;
+        float eased = crouch * crouch * (3f - 2f * crouch);
 
-        Vector3 pivot = target.position + Vector3.up * pivotHeight;
+        if (firstPerson)
+        {
+            // The body faces where the player looks; the eyes drop with the crouch.
+            target.rotation = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 eye = target.position + Vector3.up * Mathf.Lerp(eyeHeight, crouchEyeHeight, eased)
+                          + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * eyeForward;
+            transform.SetPositionAndRotation(eye, rotation);
+            ApplyShake();
+            return;
+        }
+
+        Vector3 pivot = target.position + Vector3.up * (pivotHeight - crouchPivotDrop * eased);
         Vector3 shoulder = pivot + rotation * Vector3.right * shoulderOffset;
 
         // Keep the shoulder offset itself from poking through a wall beside the player.
@@ -81,6 +122,22 @@ public class PlayerCamera : MonoBehaviour
 
         transform.SetPositionAndRotation(shoulder + back * currentDistance, rotation);
         ApplyShake();
+    }
+
+    /// <summary>Switches between first and third person. The body is hidden in first person but keeps its shadow.</summary>
+    public void SetFirstPerson(bool on)
+    {
+        firstPerson = on;
+        SetBodyHidden(on);
+        if (!on) currentDistance = minDistance;   // ease back out from the head rather than snapping
+    }
+
+    private void SetBodyHidden(bool hidden)
+    {
+        if (bodyRenderers == null || hidden == bodyHidden) return;
+        bodyHidden = hidden;
+        foreach (var r in bodyRenderers)
+            if (r != null) r.shadowCastingMode = hidden ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
     }
 
     // ---- Camera shake (e.g. something heavy coming from behind) ----

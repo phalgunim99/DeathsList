@@ -29,6 +29,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float crouchSpeed = 1.5f;
     [Tooltip("Capsule height while crouched.")]
     [SerializeField] private float crouchHeight = 1.1f;
+    [Tooltip("How fast the crouch pose and camera ease in and out (full crouches per second).")]
+    [SerializeField] private float crouchBlendSpeed = 5f;
 
     [Header("Turning")]
     [Tooltip("Approximate time to finish a turn, in seconds.")]
@@ -50,6 +52,8 @@ public class PlayerController : MonoBehaviour
     public bool IsDead { get; private set; }
     public bool IsSprinting { get; private set; }
     public bool IsCrouching { get; private set; }
+    /// <summary>Eased 0 (standing) to 1 (crouched). Drives the crouch pose and the camera height together.</summary>
+    public float CrouchAmount { get; private set; }
     public float CrouchSpeed => crouchSpeed;
 
     private bool crouchToggled;
@@ -86,6 +90,7 @@ public class PlayerController : MonoBehaviour
         if (InputEnabled && Input.GetKeyDown(crouchToggleKey)) crouchToggled = !crouchToggled;
         bool wantCrouch = InputEnabled && (crouchToggled || Input.GetKey(crouchKey));
         SetCrouching(wantCrouch);
+        CrouchAmount = Mathf.MoveTowards(CrouchAmount, IsCrouching ? 1f : 0f, crouchBlendSpeed * Time.deltaTime);
         IsSprinting = InputEnabled && !IsCrouching && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
         float targetSpeed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
 
@@ -180,6 +185,7 @@ public class PlayerController : MonoBehaviour
         IsSprinting = false;
         crouchToggled = false;
         SetCrouching(false);
+        CrouchAmount = 0f;
         planarVelocity = Vector3.zero;
         verticalVelocity = 0f;
         PlanarSpeed = 0f;
