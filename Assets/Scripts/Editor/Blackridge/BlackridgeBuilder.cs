@@ -257,14 +257,21 @@ public static partial class BlackridgeBuilder
         readonly Transform parent;
         readonly bool interior;
         readonly Dictionary<Material, MB> parts = new Dictionary<Material, MB>();
+        readonly Dictionary<Material, MB> visual = new Dictionary<Material, MB>();
         public Kit(Transform parent, bool interior) { this.parent = parent; this.interior = interior; }
         public bool Interior => interior;
+        public Transform Parent => parent;
         public MB this[Material m] { get { if (!parts.TryGetValue(m, out var mb)) parts[m] = mb = new MB(); return mb; } }
+        /// <summary>Geometry with no collider, e.g. stair treads that an invisible ramp stands in for.</summary>
+        public MB Visual(Material m) { if (!visual.TryGetValue(m, out var mb)) visual[m] = mb = new MB(); return mb; }
         public void Flush()
         {
+            string prefix = interior ? "Int_" : "Ext_";
             foreach (var kv in parts)
-                Group(parent, (interior ? "Int_" : "Ext_") + kv.Key.name.Replace("M_BR_", ""), kv.Key, kv.Value, interior);
-            parts.Clear();
+                Group(parent, prefix + kv.Key.name.Replace("M_BR_", ""), kv.Key, kv.Value, interior);
+            foreach (var kv in visual)
+                Group(parent, prefix + kv.Key.name.Replace("M_BR_", "") + "_StairTreads", kv.Key, kv.Value, interior, collide: false);
+            parts.Clear(); visual.Clear();
         }
     }
 
@@ -275,7 +282,7 @@ public static partial class BlackridgeBuilder
         return t;
     }
 
-    static GameObject Group(Transform parent, string name, Material mat, MB mb, bool interior)
+    static GameObject Group(Transform parent, string name, Material mat, MB mb, bool interior, bool collide = true)
     {
         if (mb.Empty) return null;
         var go = new GameObject(name);
@@ -287,7 +294,7 @@ public static partial class BlackridgeBuilder
         mr.sharedMaterial = mat;
         mr.renderingLayerMask = interior ? InteriorLayer : ExteriorLayer;
         mr.shadowCastingMode = noShadow.Contains(mat) ? ShadowCastingMode.Off : ShadowCastingMode.TwoSided;
-        if (!nonSolid.Contains(mat)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+        if (collide && !nonSolid.Contains(mat)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccluderStatic |
                                                    StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
         // Stealth: guards see through glass, chain-link and nets (TransparentFX is excluded from sight);
@@ -298,7 +305,7 @@ public static partial class BlackridgeBuilder
             go.AddComponent<SightOccluder>().kind = mat == mNet ? SightOccluder.Kind.Net : mat == mChainLink ? SightOccluder.Kind.Fence
                                                   : mat == mGlassFrosted ? SightOccluder.Kind.FrostedGlass : SightOccluder.Kind.Glass;
         }
-        string loud = LoudSurfaceLabel(parent, mat);
+        string loud = collide ? LoudSurfaceLabel(parent, mat) : null;
         if (loud != null) go.AddComponent<NoiseSurface>().label = loud;
         return go;
     }
@@ -442,24 +449,108 @@ public static partial class BlackridgeBuilder
     }
 
     /// <summary>Straight flight. start = centre of the bottom edge at floor level; rises along horizontal dir.</summary>
-    static void Flight(MB steps, Vector3 start, Vector3 dir, float width, float rise, int risers, float tread, bool solid, MB stringers = null)
+    /// <summary>Sides of a flight, facing up it, that get an invisible guide wall.</summary>
+    [System.Flags] enum Guides { None = 0, Left = 1, Right = 2, Both = 3 }
+
+    /// <summary>
+    /// Straight flight. The treads (and stringers) are visual only: the player walks on one invisible ramp
+    /// per flight instead (see <see cref="StairColliders"/>), so the capsule glides up rather than catching on
+    /// tread edges and open risers. Solid flights fill down to start.y, or, with a waist, leave a stepped soffit
+    /// that thick under each tread so flights can be stacked with headroom. Honours the visual MB's Xf.
+    /// </summary>
+    static void Flight(Kit k, Material m, Vector3 start, Vector3 dir, float width, float rise, int risers, float tread, bool solid,
+                       bool stringers = false, Guides guides = Guides.Both, float leftOffset = -1f, float rightOffset = -1f, float waist = 0f, float guideStopShort = 0f)
     {
+        var steps = k.Visual(m);
         var q = Quaternion.LookRotation(dir, Vector3.up);
+        float riser = rise / risers;
         for (int i = 1; i <= risers; i++)
         {
-            float top = start.y + rise * i / risers;
+            float top = start.y + riser * i;
             var c = start + dir * (tread * (i - 0.5f));
-            if (solid) steps.Box(new Vector3(c.x, (top + start.y) / 2, c.z), new Vector3(width, top - start.y, tread), q);
+            float bottom = waist > 0f ? Mathf.Max(start.y, top - riser - waist) : start.y;
+            if (solid) steps.Box(new Vector3(c.x, (top + bottom) / 2, c.z), new Vector3(width, top - bottom, tread), q);
             else steps.Box(new Vector3(c.x, top - 0.025f, c.z), new Vector3(width, 0.05f, tread + 0.02f), q);
         }
-        if (stringers == null) return;
-        var side = Vector3.Cross(Vector3.up, dir).normalized;
-        var end = start + dir * (tread * risers) + Vector3.up * rise;
-        foreach (float sgn in new[] { -1f, 1f })
+        if (stringers)
         {
-            var off = side * (sgn * (width / 2 + 0.03f)) + Vector3.down * 0.12f;
-            stringers.Strut(start + off, end + off, 0.05f, 0.25f);
+            var side = Vector3.Cross(Vector3.up, dir).normalized;
+            var end = start + dir * (tread * risers) + Vector3.up * rise;
+            foreach (float sgn in new[] { -1f, 1f })
+            {
+                var off = side * (sgn * (width / 2 + 0.03f)) + Vector3.down * 0.12f;
+                steps.Strut(start + off, end + off, 0.05f, 0.25f);
+            }
         }
+        StairColliders(k.Parent, steps.Xf, start, dir, width, rise, tread * risers, tread, guides,
+                       leftOffset < 0f ? width / 2 : leftOffset, rightOffset < 0f ? width / 2 : rightOffset, LoudSurfaceLabel(k.Parent, m), guideStopShort);
+    }
+
+    /// <summary>
+    /// Invisible walking surface for one flight, on Ignore Raycast so it is solid for the player but does not
+    /// block guard sight: a ramp along the pitch through the middle of each tread (feet sit within half a riser
+    /// of the treads), a flat cap over the top half-tread so it meets the landing flush, and optional smooth guide
+    /// walls along the railings so the capsule slides along them instead of snagging on posts. Guide walls start
+    /// 0.7 m up the flight because a wall square to the pitch leans back over the bottom landing.
+    /// </summary>
+    static void StairColliders(Transform parent, Matrix4x4 xf, Vector3 start, Vector3 dir, float width, float rise, float run, float tread,
+                               Guides guides, float leftOffset, float rightOffset, string surface, float guideStopShort = 0f)
+    {
+        var root = parent.Find("StairColliders");
+        if (root == null) root = Child(parent, "StairColliders");
+        int n = root.childCount;
+
+        var a = xf.MultiplyPoint3x4(start - dir * (tread / 2));
+        var b = xf.MultiplyPoint3x4(start + dir * (run - tread / 2) + Vector3.up * rise);
+        var d = xf.MultiplyVector(dir).normalized;
+        var right = Vector3.Cross(Vector3.up, d).normalized;
+        var along = (b - a).normalized;
+        var normal = Vector3.Cross(along, right).normalized;
+        var rot = Quaternion.LookRotation(along, normal);
+        float len = Vector3.Distance(a, b);
+
+        StairBox(root, $"Ramp_{n}", (a + b) / 2 - normal * 0.1f, rot, new Vector3(width, 0.2f, len), surface);
+        StairBox(root, $"Ramp_{n}_Top", b + d * (tread / 4) - Vector3.up * 0.1f, Quaternion.LookRotation(d), new Vector3(width, 0.2f, tread / 2), surface);
+
+        // Guide walls: sloped slabs with vertical ends, from the first riser to the head of the flight, so they
+        // finish flush with the landing openings. (A box tilted to the pitch has ends square to the slope that
+        // lean back over the landings, and the capsule wedges against the leaning edge.)
+        var foot = xf.MultiplyPoint3x4(start);
+        // guideStopShort leaves the top of the flight open at the sides, for stairs left sideways at the head.
+        var head = xf.MultiplyPoint3x4(start + dir * (run - guideStopShort) + Vector3.up * (rise * (1f - guideStopShort / run)));
+        float footY = foot.y + rise / run * (tread / 2);   // ramp height over the first riser
+        foreach (var (flag, sgn) in new[] { (Guides.Left, -1f), (Guides.Right, 1f) })
+        {
+            if ((guides & flag) == 0) continue;
+            var o = right * (sgn * (sgn < 0 ? leftOffset : rightOffset));
+            var go = new GameObject($"Ramp_{n}_Guide{(sgn < 0 ? "L" : "R")}") { layer = 2 };
+            go.transform.SetParent(root, false);
+            var v = new List<Vector3>();
+            foreach (float w in new[] { -0.05f, 0.05f })
+            {
+                var e = o + right * w;
+                v.Add(new Vector3(foot.x, footY - 0.1f, foot.z) + e);
+                v.Add(new Vector3(head.x, head.y - 0.1f, head.z) + e);
+                v.Add(new Vector3(head.x, head.y + 1.15f, head.z) + e);
+                v.Add(new Vector3(foot.x, footY + 1.15f, foot.z) + e);
+            }
+            var mesh = new Mesh { name = $"{parent.name}_StairGuide_{n}{(sgn < 0 ? "L" : "R")}", vertices = v.ToArray(),
+                                  triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 3, 2, 6, 3, 6, 7, 0, 3, 7, 0, 7, 4, 1, 5, 6, 1, 6, 2 } };
+            mesh.RecalculateBounds();
+            meshes.Add(mesh);
+            var mc = go.AddComponent<MeshCollider>();
+            mc.sharedMesh = mesh;
+            mc.convex = true;
+        }
+    }
+
+    static void StairBox(Transform root, string name, Vector3 pos, Quaternion rot, Vector3 size, string surface)
+    {
+        var go = new GameObject(name) { layer = 2 };   // Ignore Raycast: excluded from guard sight, still hit by the footstep ray
+        go.transform.SetParent(root, false);
+        go.transform.SetPositionAndRotation(pos, rot);
+        go.AddComponent<BoxCollider>().size = size;
+        if (surface != null) go.AddComponent<NoiseSurface>().label = surface;
     }
 
     static void Railing(MB mb, Vector3 a, Vector3 b, float h = 1.05f)
@@ -497,20 +588,23 @@ public static partial class BlackridgeBuilder
     /// Two-lane switchback core. Local frame: floor at origin, lanes along +x. Needs a floor hole of
     /// local x 0..4.2, z 0..2.6 on every upper storey; arrive and leave from local x &lt; 0.
     /// </summary>
-    static void Switchback(MB steps, MB rails, Vector3 origin, float yaw, float storeyH, int storeys)
+    static void Switchback(Kit k, Material stepMat, Material railMat, Vector3 origin, float yaw, float storeyH, int storeys)
     {
         var xf = Matrix4x4.TRS(origin, Quaternion.Euler(0, yaw, 0), Vector3.one);
-        steps.Xf = xf; rails.Xf = xf;
+        MB steps = k.Visual(stepMat), landings = k[stepMat], rails = k[railMat];
+        steps.Xf = landings.Xf = rails.Xf = xf;
         float half = storeyH / 2;
         for (int s = 0; s < storeys; s++)
         {
             float y = s * storeyH;
-            Flight(steps, new Vector3(0, y, 0.6f), Vector3.right, 1.2f, half, 10, 0.28f, true);
-            steps.Box(new Vector3(3.5f, y + half - 0.1f, 1.3f), new Vector3(1.4f, 0.2f, 2.6f));
-            Flight(steps, new Vector3(2.8f, y + half, 2.0f), Vector3.left, 1.2f, half, 10, 0.28f, true);
+            // Waisted so the flight above leaves headroom over this one (they share a footprint).
+            Flight(k, stepMat, new Vector3(0, y, 0.6f), Vector3.right, 1.2f, half, 10, 0.28f, true, leftOffset: 0.75f, waist: 0.2f);
+            landings.Box(new Vector3(3.5f, y + half - 0.1f, 1.3f), new Vector3(1.4f, 0.2f, 2.6f));
+            Flight(k, stepMat, new Vector3(2.8f, y + half, 2.0f), Vector3.left, 1.2f, half, 10, 0.28f, true, leftOffset: 0.65f, waist: 0.2f);
             Railing(rails, new Vector3(0, y, 1.35f), new Vector3(2.8f, y + half, 1.35f), 0.95f);
+            Railing(rails, new Vector3(2.8f, y + half, 1.35f), new Vector3(0, y + storeyH, 1.35f), 0.95f);
         }
-        steps.Xf = rails.Xf = Matrix4x4.identity;
+        steps.Xf = landings.Xf = rails.Xf = Matrix4x4.identity;
     }
 
     static void Ladder(MB mb, Vector3 baseAtWall, Vector3 outward, float height)

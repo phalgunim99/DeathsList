@@ -105,23 +105,31 @@ public static partial class BlackridgeBuilder
         Coils(new Vector3(0, wy, SiteD - 0.15f), new Vector3(SiteW, wy, SiteD - 0.15f));
         Coils(new Vector3(0.15f, wy, 0), new Vector3(0.15f, wy, SiteD));
         Coils(new Vector3(SiteW - 0.15f, wy, 0), new Vector3(SiteW - 0.15f, wy, SiteD));
+        // Stairs below: (start x, lane z, +1 on the south wall / -1 on the north). The walkway rail opens at each head landing.
+        var stairs = new[] { (148f, PerimT + 0.7f, 1f), (60f, SiteD - PerimT - 0.7f, -1f) };
+        const float StairLand = 1.2f;
         var rail = k[mSteelGrey];
-        Railing(rail, new Vector3(5, PerimH, PerimT - 0.05f), new Vector3(SiteW - 5, PerimH, PerimT - 0.05f));
-        Railing(rail, new Vector3(5, PerimH, SiteD - PerimT + 0.05f), new Vector3(SiteW - 5, PerimH, SiteD - PerimT + 0.05f));
+        RailRun(rail, new Vector3(5, PerimH, PerimT - 0.05f), new Vector3(SiteW - 5, PerimH, PerimT - 0.05f), new Vector2(stairs[0].Item1 + 12f, stairs[0].Item1 + 12f + StairLand));
+        RailRun(rail, new Vector3(5, PerimH, SiteD - PerimT + 0.05f), new Vector3(SiteW - 5, PerimH, SiteD - PerimT + 0.05f), new Vector2(stairs[1].Item1 + 12f, stairs[1].Item1 + 12f + StairLand));
         Railing(rail, new Vector3(PerimT - 0.05f, PerimH, 5), new Vector3(PerimT - 0.05f, PerimH, SiteD - 5));
         Railing(rail, new Vector3(SiteW - PerimT + 0.05f, PerimH, 5), new Vector3(SiteW - PerimT + 0.05f, PerimH, SiteD - 5));
 
         // Two steel stairs up to the walkway: exposed vertical routes along the brightest strip.
+        // Each runs up beside the wall face and ends on a head landing that bridges onto the walkway.
         var steps = k[mSteelYellow];
-        foreach (var (x0, z, dirZ) in new[] { (148f, PerimT + 0.7f, 1f), (60f, SiteD - PerimT - 0.7f, -1f) })
+        foreach (var (x0, z, dirZ) in stairs)
         {
-            Flight(steps, new Vector3(x0, 0, z), Vector3.right, 1.2f, 3.5f, 20, 0.27f, false, steps);
+            Flight(k, mSteelYellow, new Vector3(x0, 0, z), Vector3.right, 1.2f, 3.5f, 20, 0.27f, false, stringers: true, leftOffset: 0.62f, rightOffset: 0.62f);
             steps.Box(new Vector3(x0 + 5.4f + 0.6f, 3.4f, z), new Vector3(1.2f, 0.2f, 1.2f));
-            Flight(steps, new Vector3(x0 + 6.6f, 3.5f, z), Vector3.right, 1.2f, 3.5f, 20, 0.27f, false, steps);
-            float ro = z + dirZ * 0.62f;
+            Flight(k, mSteelYellow, new Vector3(x0 + 6.6f, 3.5f, z), Vector3.right, 1.2f, 3.5f, 20, 0.27f, false, stringers: true, leftOffset: 0.62f, rightOffset: 0.62f);
+            float ro = z + dirZ * 0.62f, wallFace = z - dirZ * 0.7f, hx = x0 + 12f;
             Railing(steps, new Vector3(x0, 0, ro), new Vector3(x0 + 5.4f, 3.5f, ro));
-            Railing(steps, new Vector3(x0 + 6.6f, 3.5f, ro), new Vector3(x0 + 12f, 7f, ro));
+            Railing(steps, new Vector3(x0 + 5.4f, 3.5f, ro), new Vector3(x0 + 6.6f, 3.5f, ro));   // half landing
+            Railing(steps, new Vector3(x0 + 6.6f, 3.5f, ro), new Vector3(hx, 7f, ro));
             steps.Box(new Vector3(x0 + 6f, 1.7f, z), new Vector3(0.2f, 3.4f, 0.2f));
+            steps.Box(new Vector3(hx + StairLand / 2, PerimH - 0.1f, (wallFace + z + dirZ * 0.6f) / 2), new Vector3(StairLand, 0.2f, 1.3f));
+            Railing(steps, new Vector3(hx, PerimH, ro), new Vector3(hx + StairLand, PerimH, ro));
+            Railing(steps, new Vector3(hx + StairLand, PerimH, wallFace), new Vector3(hx + StairLand, PerimH, ro));
         }
 
         // Perimeter lights on the walkway edge pointing down the inside face: the sterile strip at the

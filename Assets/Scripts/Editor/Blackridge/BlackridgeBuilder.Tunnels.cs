@@ -10,16 +10,17 @@ public static partial class BlackridgeBuilder
     const float StairRise = 6f, StairRunT = 9.9f;
     const int StairRisers = 33;
 
-    static readonly Rect TunnelHoleCellHouse = new Rect(120.8f, 13.1f, 2.4f, 3.15f);
+    // Cell house: long enough to reach the sloped shaft ceiling (z 17.9), or the slab cuts headroom to 1.8 m.
+    static readonly Rect TunnelHoleCellHouse = new Rect(120.8f, 13.1f, 2.4f, 4.8f);
     static readonly Rect TunnelHoleAnnex = new Rect(88.1f, 47.4f, 4.2f, 2.4f);
-    static readonly Rect TunnelHoleKitchen = new Rect(124.8f, 86.2f, 2.4f, 4.2f);
+    static readonly Rect TunnelHoleKitchen = new Rect(124.8f, 87.2f, 2.4f, 4.2f);   // the flight starts 1 m in (see BuildTunnels)
     static readonly Rect TunnelHoleLaundry = new Rect(120.8f, 136.7f, 2.4f, 4.2f);
 
     /// <summary>Holes in the site ground slab: the full stair footprints, but only inside building footprints.</summary>
     static Rect[] TunnelHoles() => new[]
     {
         new Rect(120.8f, 13.1f, 2.4f, 9.9f), new Rect(88.1f, 47.4f, 9.9f, 2.4f),
-        new Rect(124.8f, 80.5f, 2.4f, 9.9f), new Rect(120.8f, 135.3f, 2.4f, 5.6f),
+        new Rect(124.8f, 80.5f, 2.4f, 10.9f), new Rect(120.8f, 135.3f, 2.4f, 5.6f),
     };
 
     static void BuildTunnels(Transform parent)
@@ -35,9 +36,11 @@ public static partial class BlackridgeBuilder
         TunnelRun(k, new Vector3(98f, 0, TunJunctionZ), new Vector3(TunX - TunHalfW - 0.4f, 0, TunJunctionZ), true, true);
         TunnelRun(k, new Vector3(TunX + TunHalfW + 0.4f, 0, KitchenBranchZ), new Vector3(127.6f, 0, KitchenBranchZ), true, false, (126f, 1));
 
-        StairShaft(k, new Vector3(TunX, TunFloor, 23f), Vector3.back);                // up into the cell house
+        StairShaft(k, new Vector3(TunX, TunFloor, 23f), Vector3.back, 0f, 1.2f);      // up into the cell house; left sideways at the head
         StairShaft(k, new Vector3(98f, TunFloor, TunJunctionZ), Vector3.left);         // up into the records annex
-        StairShaft(k, new Vector3(126f, TunFloor, KitchenBranchZ + 1.5f), Vector3.forward);   // up into the kitchen
+        // Up into the kitchen. This one leaves through the side of the branch tunnel, so a flat 1 m approach takes
+        // the flight clear of the arch (starting under the arch's springing left 1.9 m of headroom on the first steps).
+        StairShaft(k, new Vector3(126f, TunFloor, KitchenBranchZ + TunHalfW), Vector3.forward, 1.0f);
         StairShaft(k, new Vector3(TunX, TunFloor, 131f), Vector3.forward);             // up into the laundry
 
         // Caged bulbs every 15 m: dim pools with long dark stretches between.
@@ -113,19 +116,33 @@ public static partial class BlackridgeBuilder
 
     static void EndWall(MB mb, float s) => mb.Box(new Vector3(0, TunFloor + 1.95f, s), new Vector3(2 * TunHalfW + 0.8f, 3.9f, 0.4f));
 
-    /// <summary>Stair from the tunnel floor up to ground level, starting at bottom and rising along dir.</summary>
-    static void StairShaft(Kit k, Vector3 bottom, Vector3 dir)
+    /// <summary>
+    /// Stair from the tunnel floor up to ground level, leaving the tunnel at bottom along dir. The flight rises from
+    /// bottom + dir * approach; the approach is a flat passage (floor, walls, ceiling) out of a side opening.
+    /// </summary>
+    static void StairShaft(Kit k, Vector3 entry, Vector3 dir, float approach = 0f, float sideExit = 0f)
     {
         const float w = 2.4f;
         var side = Vector3.Cross(Vector3.up, dir).normalized;
-        Flight(k[mConcrete], bottom, dir, w, StairRise, StairRisers, StairRunT / StairRisers, true);
+        var bottom = entry + dir * approach;
+        if (approach > 0f)
+        {
+            bool alongX = Mathf.Abs(dir.x) > 0.5f;
+            Vector3 Sz(float along, float h, float across) => alongX ? new Vector3(along, h, across) : new Vector3(across, h, along);
+            var mid = entry + dir * (approach / 2);
+            k[mFloor].Box(mid + Vector3.down * 0.15f, Sz(approach, 0.3f, w + 0.6f));
+            k[mBrick].Box(mid + Vector3.up * (2.75f + 0.125f), Sz(approach, 0.25f, w + 0.6f));
+            foreach (float s in new[] { -1f, 1f })
+                k[mBrick].Box(mid + side * s * (w / 2 + 0.15f) + Vector3.up * 1.45f, Sz(approach, 2.9f, 0.3f));
+        }
+        Flight(k, mConcrete, bottom, dir, w, StairRise, StairRisers, StairRunT / StairRisers, true, leftOffset: w / 2 - 0.05f, rightOffset: w / 2 - 0.05f, guideStopShort: sideExit);   // guides along the handrails
         foreach (float s in new[] { -1f, 1f })
         {
             var c = bottom + dir * (StairRunT / 2) + side * s * (w / 2 + 0.15f) + Vector3.up * ((-0.15f - bottom.y) / 2);
             var size = Mathf.Abs(dir.x) > 0.5f ? new Vector3(StairRunT, -0.15f - bottom.y, 0.3f) : new Vector3(0.3f, -0.15f - bottom.y, StairRunT);
             k[mBrick].Box(c, size);
             k[mSteelGrey].Strut(bottom + side * s * (w / 2 - 0.05f) + Vector3.up * 0.95f,
-                                bottom + dir * StairRunT + side * s * (w / 2 - 0.05f) + Vector3.up * (StairRise + 0.95f), 0.04f);
+                                bottom + dir * (StairRunT - sideExit) + side * s * (w / 2 - 0.05f) + Vector3.up * (StairRise * (1f - sideExit / StairRunT) + 0.95f), 0.04f);
         }
         // Sloped ceiling over the buried part of the flight; the building floor slab closes the rest.
         float sEnd = StairRunT * (-0.3f - 2.6f - bottom.y) / StairRise;
@@ -133,7 +150,7 @@ public static partial class BlackridgeBuilder
         var b = bottom + dir * sEnd + Vector3.up * (2.75f + StairRise * sEnd / StairRunT);
         var q = Quaternion.LookRotation((b - a).normalized, Vector3.up);
         k[mBrick].Box((a + b) / 2, new Vector3(w + 0.6f, 0.25f, Vector3.Distance(a, b)), q);
-        k[mBrick].Box(bottom - dir * 0.2f + Vector3.up * 3.3f, Mathf.Abs(dir.x) > 0.5f ? new Vector3(0.4f, 1.2f, w + 0.6f) : new Vector3(w + 0.6f, 1.2f, 0.4f));
+        k[mBrick].Box(entry - dir * 0.2f + Vector3.up * 3.3f, Mathf.Abs(dir.x) > 0.5f ? new Vector3(0.4f, 1.2f, w + 0.6f) : new Vector3(w + 0.6f, 1.2f, 0.4f));
     }
 
     // ------------------------------------------------------------------ designed routes

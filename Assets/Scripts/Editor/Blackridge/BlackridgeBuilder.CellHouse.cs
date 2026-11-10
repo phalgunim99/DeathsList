@@ -9,7 +9,7 @@ public static partial class BlackridgeBuilder
     // cell back wall 0.4, cells 3.5 deep, front wall 0.25. Levels every 3.2 m; cells 2.8 m tall.
     const float CH_X0 = 50f, CH_X1 = 170f, CH_Z0 = 10f, CH_Z1 = 35f, CH_Level = 3.2f, CH_CellH = 2.8f;
     const float AtS = 16.5f, AtN = 28.5f, WingRoof = 13.2f, NaveRoof = 17.4f;
-    const float CellPitch = 2.75f, StairRun = 4.6f;
+    const float CellPitch = 2.75f, StairRun = 4.6f, StairLanding = 1.2f;
     static readonly float[] RunStart = { 66f, 126.5f };
     static readonly float[] StairX = { 62.5f, 148.5f };
     static readonly string[] Wing = { "A", "B" };
@@ -29,9 +29,12 @@ public static partial class BlackridgeBuilder
 
         CellHouseEnvelope(ext, inn);
         Slab(inn[mFloor], CH_X0 + 0.5f, CH_Z0 + 0.5f, CH_X1 - 0.5f, CH_Z1 - 0.5f, 0.05f, 0.2f, TunnelHoleCellHouse);
-        var th = TunnelHoleCellHouse;   // stair arrives at the south end of the hole; rail the long sides
-        Railing(inn[mSteelYellow], new Vector3(th.xMin, 0.05f, th.yMin), new Vector3(th.xMin, 0.05f, th.yMax));
-        Railing(inn[mSteelYellow], new Vector3(th.xMax, 0.05f, th.yMin), new Vector3(th.xMax, 0.05f, th.yMax));
+        // The stair arrives at the south end of the hole, against the cells' back wall: step off sideways through
+        // the 1.2 m left open at the head of each long side (the flight is within 0.75 m of the floor there).
+        var th = TunnelHoleCellHouse;
+        Railing(inn[mSteelYellow], new Vector3(th.xMin, 0.05f, th.yMin + 1.2f), new Vector3(th.xMin, 0.05f, th.yMax));
+        Railing(inn[mSteelYellow], new Vector3(th.xMax, 0.05f, th.yMin + 1.2f), new Vector3(th.xMax, 0.05f, th.yMax));
+        Railing(inn[mSteelYellow], new Vector3(th.xMin, 0.05f, th.yMax), new Vector3(th.xMax, 0.05f, th.yMax));
         Sign(inn, Child(parent, "TunnelSign"), "SERVICE TUNNEL", new Vector3(121.4f, 2.2f, 12.77f), Vector3.forward, 0.12f, mSignYellow, Ink);
 
         for (int side = 0; side < 2; side++)
@@ -143,7 +146,12 @@ public static partial class BlackridgeBuilder
         {
             front.Add(Op.Door(58.125f, 15.25f, CH_CellH));            // day room alcove
             front.Add(Op.Door(161.9f, 15.3f, CH_CellH));              // shower block takes the whole east end
-            if (side == 0) { front.Add(Op.Door(100, 1.2f, 2.2f)); front.Add(Op.Door(124.5f, 1.2f, 2.2f)); }
+            if (side == 0)
+            {
+                front.Add(Op.Door(100, 1.2f, 2.2f)); front.Add(Op.Door(124.5f, 1.2f, 2.2f));
+                // The tunnel stair passes under this wall: a 0.6 m header over the hole clears heads going up or down.
+                front.Add(Op.Win(TunnelHoleCellHouse.center.x, TunnelHoleCellHouse.width, 0f, 0.6f, false));
+            }
             else { front.Add(Op.Door(100, 1.2f, 2.2f)); front.Add(Op.Door(110, 2.4f, 2.6f)); front.Add(Op.Door(120, 1.2f, 2.2f)); }
         }
         else
@@ -266,10 +274,11 @@ public static partial class BlackridgeBuilder
             {
                 float z = Mz(18.3f, side);
                 var gaps = new System.Collections.Generic.List<Vector2> { new Vector2(108.6f, 110.4f) };
+                // Openings onto the stair landings: below each flight's foot (levels 1-2) and past its head.
                 foreach (float sx in StairX)
                 {
-                    if (L <= 2) gaps.Add(new Vector2(sx, sx + 1.0f));
-                    gaps.Add(new Vector2(sx + StairRun - 1.0f, sx + StairRun));
+                    if (L <= 2) gaps.Add(new Vector2(sx - StairLanding, sx));
+                    gaps.Add(new Vector2(sx + StairRun, sx + StairRun + StairLanding));
                 }
                 RailRun(yel, new Vector3(52.3f, y, z), new Vector3(xEnd, y, z), gaps.ToArray());
             }
@@ -280,20 +289,39 @@ public static partial class BlackridgeBuilder
         }
 
         // Columns under the gantry edges (also the cover in the atrium).
+        // Columns that would stand in a landing opening are moved just clear of it.
         for (float x = 56; x < 154; x += 6)
+        {
+            float cx = x;
+            foreach (float sx in StairX)
+                foreach (var (a, b) in new[] { (sx - StairLanding, sx), (sx + StairRun, sx + StairRun + StairLanding) })
+                    if (cx > a - 0.3f && cx < b + 0.3f) cx = cx < (a + b) / 2 ? a - 0.3f : b + 0.3f;
             foreach (int side in new[] { 0, 1 })
-                yel.Box(new Vector3(x, 4.8f, Mz(18.2f, side)), new Vector3(0.22f, 9.6f, 0.22f));
+                yel.Box(new Vector3(cx, 4.8f, Mz(18.2f, side)), new Vector3(0.22f, 9.6f, 0.22f));
+        }
 
         // Stairs: two per end, inboard of the gantries, a straight flight per level stacked above each other.
+        // Each flight runs between flat landings in its own lane (a bottom landing on levels 1-2; the ground
+        // floor at level 0) and the gantry is reached through the railing opening beside each landing.
+        // Handrails on both sides; the player walks an invisible ramp (see Flight).
         foreach (float sx in StairX)
             foreach (int side in new[] { 0, 1 })
             {
-                float lane = Mz(18.9f, side), rail = Mz(19.5f, side);
+                float lane = Mz(18.9f, side), inner = Mz(18.3f, side), outer = Mz(19.5f, side), head = sx + StairRun;
+                void Landing(float x0, float y, float endX)
+                {
+                    yel.Box(new Vector3(x0 + StairLanding / 2, y - 0.075f, lane), new Vector3(StairLanding, 0.15f, 1.2f));
+                    Railing(yel, new Vector3(x0, y, outer), new Vector3(x0 + StairLanding, y, outer));
+                    Railing(yel, new Vector3(endX, y, inner), new Vector3(endX, y, outer));
+                }
                 for (int L = 0; L < 3; L++)
                 {
-                    float y = L * CH_Level + (L == 0 ? 0.05f : 0f);
-                    Flight(yel, new Vector3(sx, y, lane), Vector3.right, 1.2f, CH_Level - (L == 0 ? 0.05f : 0f), 18, StairRun / 18, false, yel);
-                    Railing(yel, new Vector3(sx, y, rail), new Vector3(sx + StairRun, (L + 1) * CH_Level, rail));
+                    float y = L * CH_Level + (L == 0 ? 0.05f : 0f), y1 = (L + 1) * CH_Level;
+                    Flight(inn, mSteelYellow, new Vector3(sx, y, lane), Vector3.right, 1.2f, y1 - y, 18, StairRun / 18, false, stringers: true);
+                    Railing(yel, new Vector3(sx, y, outer), new Vector3(head, y1, outer));
+                    Railing(yel, new Vector3(sx, y, inner), new Vector3(head, y1, inner));
+                    Landing(head, y1, head + StairLanding);
+                    if (L >= 1) Landing(sx - StairLanding, y, sx - StairLanding);
                 }
             }
 
@@ -502,7 +530,7 @@ public static partial class BlackridgeBuilder
         }
         Slab(inn[mFloor], AD_X0 + t, AD_Z0 + t, AD_X1 - t, AD_Z1 - t, 0.05f, 0.2f);
         FlatRoof(ext, inn, AD_X0, AD_Z0, AD_X1, AD_Z1, 5 * AD_H + 0.4f, t, 1.0f);
-        Switchback(inn[mConcrete], inn[mSteelYellow], new Vector3(115.4f, 0.05f, 49.4f), 0, AD_H, 4);
+        Switchback(inn, mConcrete, mSteelYellow, new Vector3(115.4f, 0.05f, 49.4f), 0, AD_H, 4);
 
         // Corner turrets; the south pair corbel out above the cell house roof.
         foreach (var (x, z) in new[] { (AD_X0, AD_Z0), (AD_X1, AD_Z0), (AD_X0, AD_Z1), (AD_X1, AD_Z1) })

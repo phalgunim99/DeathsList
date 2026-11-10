@@ -366,7 +366,7 @@ public static partial class BlackridgeBuilder
             Wall(inn[mBlockGrey], null, 70, z0 + t, 70, z1 - t, y, h - 0.05f, 0.15f, Ops(f == 0 ? Op.Door(142.5f, 1.2f, 2.2f) : Op.Door(136.8f, 1.2f, 2.2f)));
         }
         FlatRoof(ext, inn, x0, z0, x1, z1, 2 * h + 0.4f, t);
-        Switchback(inn[mConcrete], inn[mSteelYellow], new Vector3(74.4f, 0.05f, 138f), -90f, h, 1);
+        Switchback(inn, mConcrete, mSteelYellow, new Vector3(74.4f, 0.05f, 138f), -90f, h, 1);
         Railing(inn[mSteelYellow], new Vector3(71.8f, h + 0.05f, 138f), new Vector3(71.8f, h + 0.05f, 142.2f), 1f);
 
         // Ground: ward A, examination room, corridor, ward B, pharmacy.
