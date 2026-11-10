@@ -38,6 +38,7 @@ public static partial class BlackridgeBuilder
         new GameObject("StealthDebugHUD").AddComponent<StealthDebugHUD>().transform.SetParent(parent, false);
         BuildExtraDarkZones();
         BuildRailingOccluders(Child(parent, "RailingSightOccluders"));
+        BuildReadingTest(parent);
     }
 
     /// <summary>
@@ -77,6 +78,11 @@ public static partial class BlackridgeBuilder
         cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
         cc.slopeLimit = 45f; cc.stepOffset = 0.3f; cc.skinWidth = 0.08f;
         player.AddComponent<PlayerController>();
+        var interactor = player.AddComponent<Interactor>();
+        var prompt = player.AddComponent<InteractionPrompt>();
+        var promptSo = new SerializedObject(prompt);
+        promptSo.FindProperty("interactor").objectReferenceValue = interactor;
+        promptSo.ApplyModifiedPropertiesWithoutUndo();
         var stealth = player.AddComponent<PlayerStealth>();
         var so = new SerializedObject(stealth);
         so.FindProperty("tuning").objectReferenceValue = tuning;

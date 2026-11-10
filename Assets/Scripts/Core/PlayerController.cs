@@ -86,12 +86,14 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        Vector3 moveDirection = InputEnabled ? ReadMoveDirection() : Vector3.zero;
-        if (InputEnabled && Input.GetKeyDown(crouchToggleKey)) crouchToggled = !crouchToggled;
-        bool wantCrouch = InputEnabled && (crouchToggled || Input.GetKey(crouchKey));
+        // Reading a document or the Papers screen locks input; the caught state clears InputEnabled.
+        bool hasInput = InputEnabled && !InputLock.IsLocked;
+        Vector3 moveDirection = hasInput ? ReadMoveDirection() : Vector3.zero;
+        if (hasInput && Input.GetKeyDown(crouchToggleKey)) crouchToggled = !crouchToggled;
+        bool wantCrouch = InputEnabled && (crouchToggled || (hasInput && Input.GetKey(crouchKey)));
         SetCrouching(wantCrouch);
         CrouchAmount = Mathf.MoveTowards(CrouchAmount, IsCrouching ? 1f : 0f, crouchBlendSpeed * Time.deltaTime);
-        IsSprinting = InputEnabled && !IsCrouching && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
+        IsSprinting = hasInput && !IsCrouching && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
         float targetSpeed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
 
         // Ease planar velocity toward the target so starts and stops aren't instant.

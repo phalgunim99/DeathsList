@@ -83,10 +83,12 @@ public class PlayerCamera : MonoBehaviour
     {
         if (target == null) return;
 
-        if (Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
+        if (!InputLock.IsLocked && Input.GetKeyDown(toggleViewKey)) SetFirstPerson(!firstPerson);
 
-        yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
-        float pitchInput = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        // Mouse look stops while a document or the Papers screen has the cursor.
+        bool look = !InputLock.IsLocked;
+        yaw += look ? Input.GetAxis("Mouse X") * mouseSensitivity : 0f;
+        float pitchInput = look ? Input.GetAxis("Mouse Y") * mouseSensitivity : 0f;
         pitch += invertY ? -pitchInput : pitchInput;
         pitch = Mathf.Clamp(pitch, firstPerson ? firstPersonMinPitch : minPitch, firstPerson ? firstPersonMaxPitch : maxPitch);
 
@@ -192,7 +194,7 @@ public class PlayerCamera : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && lockCursor)
+        if (hasFocus && lockCursor && !InputLock.IsLocked)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

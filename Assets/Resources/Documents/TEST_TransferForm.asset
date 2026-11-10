@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b59001a233f67468eb0ff81dc2e67d8f, type: 3}
+  m_Name: TEST_TransferForm
+  m_EditorClassIdentifier: Assembly-CSharp::Document
+  id: TEST_TransferForm
+  title: Transfer of custody (test)
+  pages:
+  - art: {fileID: 0}
+    text: 'CORRAN SECURE TRANSPORT LTD
+
+      TRANSFER OF CUSTODY - FORM CST-4
+
+
+      Subject:
+      VALE, A.    No. 4471
+
+      Last recorded phone activity: 7:52 p.m.
+
+      From:
+      HMP Blackridge
+
+      To: Ashford Secure Hospital
+
+
+      I consent to the
+      transfer described overleaf.
+
+
+      Signature of subject: ______________________'
+    markableLines:
+    - id: time_752
+      textLine: 4
+      area:
+        serializedVersion: 2
+        x: 0.1
+        y: 0.1
+        width: 0.8
+        height: 0.04
+    onRead: []
+  - art: {fileID: 0}
+    text: 'CONDITIONS OF TRANSFER
+
+
+      1. The subject will be moved at night,
+      without notice to family.
+
+      2. Personal property travels separately and
+      may be held.
+
+      3. Visits are suspended until assessment is complete.
+
+      4.
+      Date of transfer: 11 November (struck through) 10 November
+
+
+      Authorised:
+      Director, HMP Blackridge'
+    markableLines: []
+    onRead: []
+  - art: {fileID: 0}
+    text: 'ANNEX: CALL LOG EXTRACT
+
+
+      Internal line 214, evening of the incident:
+
+      8:47
+      p.m. - incoming call, 40 seconds, not answered
+
+      9:05 p.m. - no activity
+
+
+      Not
+      for disclosure to the subject.'
+    markableLines:
+    - id: time_847
+      textLine: 3
+      area:
+        serializedVersion: 2
+        x: 0.1
+        y: 0.1
+        width: 0.8
+        height: 0.04
+    onRead: []
+  canBeSigned: 1
+  closeWhenSigned: 1
+  onAllPagesRead: []
+  onSigned: []
+  onSignedAfterReadingAll:
+  - flag: read_all_transfer_pages
+    op: 0
+    value: 0
+  markRules:
+  - lines:
+    - time_752
+    - time_847
+    effects:
+    - flag: marked_847
+      op: 0
+      value: 0

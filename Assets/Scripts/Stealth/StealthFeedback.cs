@@ -110,6 +110,7 @@ public class StealthFeedback : MonoBehaviour
 
     private void OnGUI()
     {
+        GUI.depth = -8;   // stays visible over an open document: the world doesn't stop while reading
         if (Event.current.type != EventType.Repaint) return;
         var player = PlayerStealth.Active;
         var cam = Camera.main;
