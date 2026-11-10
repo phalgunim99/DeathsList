@@ -21,6 +21,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float acceleration = 20f;
     [SerializeField] private KeyCode sprintKey = KeyCode.LeftShift;
 
+    [Header("Crouch")]
+    [Tooltip("Hold to crouch.")]
+    [SerializeField] private KeyCode crouchKey = KeyCode.LeftControl;
+    [Tooltip("Press to toggle crouch.")]
+    [SerializeField] private KeyCode crouchToggleKey = KeyCode.C;
+    [SerializeField] private float crouchSpeed = 1.5f;
+    [Tooltip("Capsule height while crouched.")]
+    [SerializeField] private float crouchHeight = 1.1f;
+
     [Header("Turning")]
     [Tooltip("Approximate time to finish a turn, in seconds.")]
     [SerializeField] private float turnSmoothTime = 0.1f;
@@ -40,6 +49,12 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDead { get; private set; }
     public bool IsSprinting { get; private set; }
+    public bool IsCrouching { get; private set; }
+    public float CrouchSpeed => crouchSpeed;
+
+    private bool crouchToggled;
+    private float standHeight;
+    private Vector3 standCenter;
     /// <summary>When false, movement input is ignored (gravity still applies). Used for cutscenes.</summary>
     public bool InputEnabled { get; set; } = true;
     public float WalkSpeed => walkSpeed;
@@ -53,6 +68,8 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        standHeight = controller.height;
+        standCenter = controller.center;
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
     }
@@ -66,8 +83,11 @@ public class PlayerController : MonoBehaviour
         }
 
         Vector3 moveDirection = InputEnabled ? ReadMoveDirection() : Vector3.zero;
-        IsSprinting = InputEnabled && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
-        float targetSpeed = IsSprinting ? sprintSpeed : walkSpeed;
+        if (InputEnabled && Input.GetKeyDown(crouchToggleKey)) crouchToggled = !crouchToggled;
+        bool wantCrouch = InputEnabled && (crouchToggled || Input.GetKey(crouchKey));
+        SetCrouching(wantCrouch);
+        IsSprinting = InputEnabled && !IsCrouching && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
+        float targetSpeed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
 
         // Ease planar velocity toward the target so starts and stops aren't instant.
         // On a slide (e.g. ice) steering is reduced and an outside push is added.
@@ -95,6 +115,27 @@ public class PlayerController : MonoBehaviour
         Vector3 actual = controller.velocity;
         actual.y = 0f;
         PlanarSpeed = actual.magnitude;
+    }
+
+    /// <summary>Shrinks or restores the capsule. Standing up waits until there is headroom.</summary>
+    private void SetCrouching(bool crouch)
+    {
+        if (crouch == IsCrouching) return;
+        if (!crouch && !HasHeadroom()) return;
+        IsCrouching = crouch;
+        float h = crouch ? crouchHeight : standHeight;
+        controller.height = h;
+        controller.center = crouch ? new Vector3(standCenter.x, standCenter.y - (standHeight - crouchHeight) / 2f, standCenter.z) : standCenter;
+    }
+
+    private bool HasHeadroom()
+    {
+        float r = controller.radius * 0.95f;
+        Vector3 bottom = transform.position + Vector3.up * (r + 0.05f);
+        Vector3 top = transform.position + Vector3.up * (standHeight - r);
+        foreach (var c in Physics.OverlapCapsule(bottom, top, r, ~0, QueryTriggerInteraction.Ignore))
+            if (c != controller && !c.transform.IsChildOf(transform)) return false;
+        return true;
     }
 
     /// <summary>Input mapped onto the ground plane relative to the camera, length 0-1.</summary>
@@ -137,6 +178,8 @@ public class PlayerController : MonoBehaviour
         if (IsDead) return;
         IsDead = true;
         IsSprinting = false;
+        crouchToggled = false;
+        SetCrouching(false);
         planarVelocity = Vector3.zero;
         verticalVelocity = 0f;
         PlanarSpeed = 0f;

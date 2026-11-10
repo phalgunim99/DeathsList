@@ -89,6 +89,7 @@ public static partial class BlackridgeBuilder
         anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
         inst.AddComponent<PrisonCharacter>().Configure(role, Routine.Stand, null, role == Role.Guard ? GuardWalk : PrisonerWalk);
+        if (role == Role.Guard) inst.AddComponent<GuardPerception>().Tuning = EnsureTuning();
         var capsule = inst.AddComponent<CapsuleCollider>();
         capsule.center = new Vector3(0, 0.9f, 0);
         capsule.height = 1.8f;

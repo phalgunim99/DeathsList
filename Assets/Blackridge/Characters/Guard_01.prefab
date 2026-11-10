@@ -249,6 +249,9 @@ PrefabInstance:
       addedObject: {fileID: 8790881580728902397}
     - targetCorrespondingSourceObject: {fileID: 4978816779655408403, guid: ce2548dbc81851b488075bf19a61322a, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 6463540147955587202}
+    - targetCorrespondingSourceObject: {fileID: 4978816779655408403, guid: ce2548dbc81851b488075bf19a61322a, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 8844552385892897063}
   m_SourcePrefab: {fileID: 100100000, guid: ce2548dbc81851b488075bf19a61322a, type: 3}
 --- !u!1 &7580582910323773568 stripped
@@ -275,6 +278,22 @@ MonoBehaviour:
   pauseSeconds: {x: 1, y: 3}
   turnSpeed: 240
   walkClipSpeed: 2
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294967289
+--- !u!114 &6463540147955587202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7580582910323773568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdf6955943f74434193594cbba0696b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardPerception
+  tuning: {fileID: 11400000, guid: e990679158938476fa95fbe6198fb012, type: 2}
 --- !u!136 &8844552385892897063
 CapsuleCollider:
   m_ObjectHideFlags: 0

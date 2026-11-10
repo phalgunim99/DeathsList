@@ -92,6 +92,7 @@ public static partial class BlackridgeBuilder
         BuildPeople(Child(root, "People"));
         BuildRoutes();
         BuildCameraAndPost();
+        BuildStealth(Child(root, "Stealth"));
 
         SaveMeshes();
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -289,7 +290,34 @@ public static partial class BlackridgeBuilder
         if (!nonSolid.Contains(mat)) go.AddComponent<MeshCollider>().sharedMesh = mesh;
         GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccluderStatic |
                                                    StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
+        // Stealth: guards see through glass, chain-link and nets (TransparentFX is excluded from sight);
+        // wet concrete and steel are loud underfoot.
+        if (mat == mGlass || mat == mGlassFrosted || mat == mChainLink || mat == mNet)
+        {
+            go.layer = 1;
+            go.AddComponent<SightOccluder>().kind = mat == mNet ? SightOccluder.Kind.Net : mat == mChainLink ? SightOccluder.Kind.Fence
+                                                  : mat == mGlassFrosted ? SightOccluder.Kind.FrostedGlass : SightOccluder.Kind.Glass;
+        }
+        string loud = LoudSurfaceLabel(parent, mat);
+        if (loud != null) go.AddComponent<NoiseSurface>().label = loud;
         return go;
+    }
+
+    /// <summary>Wet tarmac outside, the damp tunnel floors, and steel (gantries, stairs, gratings, steel fittings).</summary>
+    static string LoudSurfaceLabel(Transform parent, Material mat)
+    {
+        if (mat == mTarmac) return "wet concrete";
+        if (mat == mFloor && parent.parent != null && parent.parent.name == "ServiceTunnels") return "wet concrete";
+        if (mat == mSteelYellow || mat == mSteelGrey || mat == mStainless) return "steel";
+        return null;
+    }
+
+    static void MarkTrolley(GameObject cover, string kind)
+    {
+        if (!kind.Contains("Trolley") && !kind.Contains("Cart") && !kind.Contains("RollCage")) return;
+        var s = cover.AddComponent<NoiseSurface>();
+        s.label = "trolley";
+        s.noisyToBump = true;
     }
 
     static void SaveMeshes()
@@ -642,6 +670,7 @@ public static partial class BlackridgeBuilder
         mr.sharedMaterial = mat;
         mr.renderingLayerMask = interior ? InteriorLayer : ExteriorLayer;
         go.AddComponent<BoxCollider>().size = size;
+        MarkTrolley(go, kind);
         return go;
     }
 
@@ -666,6 +695,7 @@ public static partial class BlackridgeBuilder
         var bc = go.AddComponent<BoxCollider>();
         bc.size = colliderSize;
         bc.center = Vector3.up * colliderSize.y / 2;
+        MarkTrolley(go, kind);
         return go;
     }
 
