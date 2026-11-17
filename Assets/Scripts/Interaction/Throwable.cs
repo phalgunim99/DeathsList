@@ -30,6 +30,7 @@ public class Throwable : MonoBehaviour, IInteractable
 
     public string Prompt => Verbs.Take;
     public bool HoldToConfirm => false;
+    public bool GrabbableNearby => true;
     public bool CanInteract => isActiveAndEnabled && !InFlight && (ThrowCarrier.Active == null || ThrowCarrier.Active.HasRoom);
 
     private Rigidbody body;

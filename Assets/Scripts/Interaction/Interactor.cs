@@ -19,6 +19,9 @@ public class Interactor : MonoBehaviour
     [SerializeField] private LayerMask layers = ~(1 << 2);
     [Tooltip("Eye height as a fraction of the controller's current height (follows crouching).")]
     [SerializeField] private float eyeHeightFraction = 0.9f;
+    [Tooltip("Items that allow it (GrabbableNearby, e.g. throwables) within this distance of the player's body are " +
+             "targeted without the crosshair on them, nearest first, when the crosshair isn't on anything.")]
+    [SerializeField] private float grabRadius = 1.5f;
 
     /// <summary>When set, used as the target instead of what the camera looks at (e.g. the sign action of an open document).</summary>
     public IInteractable Focus { get; set; }
@@ -36,6 +39,7 @@ public class Interactor : MonoBehaviour
     private CharacterController body;
     private bool waitForRelease;
     private readonly RaycastHit[] hits = new RaycastHit[16];
+    private readonly Collider[] nearby = new Collider[32];
 
     private void Awake()
     {
@@ -87,8 +91,49 @@ public class Interactor : MonoBehaviour
         Interacted?.Invoke(target);
     }
 
+    /// <summary>
+    /// The interactable under the crosshair that the player could reach and see; failing that, the nearest
+    /// grab-nearby item (see <see cref="IInteractable.GrabbableNearby"/>) within <see cref="grabRadius"/>; or null.
+    /// </summary>
+    public IInteractable FindTarget() => FindAimedTarget() ?? FindNearbyGrab();
+
+    /// <summary>
+    /// Nearest item that allows grabbing without aiming, within grabRadius of the player's body (feet to eyes),
+    /// that can be used and that the eyes can see (so nothing is taken through a wall). Null if none.
+    /// </summary>
+    public IInteractable FindNearbyGrab()
+    {
+        if (grabRadius <= 0f) return null;
+        Vector3 eye = EyePosition;
+        Vector3 feet = transform.position;
+        int n = Physics.OverlapCapsuleNonAlloc(feet, eye, grabRadius, nearby, layers, QueryTriggerInteraction.Collide);
+        IInteractable best = null;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            var col = nearby[i];
+            if (IsMine(col)) continue;
+            var target = col.GetComponentInParent<IInteractable>();
+            if (target == null || !target.GrabbableNearby || !target.CanInteract) continue;
+            Vector3 point = ((Component)target).transform.position;
+            float distance = DistanceToSegment(point, feet, eye);
+            if (distance > grabRadius || distance >= bestDistance) continue;
+            if (!HasLineOfSight(eye, point, (Component)target)) continue;
+            best = target;
+            bestDistance = distance;
+        }
+        return best;
+    }
+
+    private static float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
+    {
+        Vector3 ab = b - a;
+        float t = ab.sqrMagnitude > 0f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+        return Vector3.Distance(p, a + ab * t);
+    }
+
     /// <summary>The interactable under the crosshair that the player could reach and see, or null.</summary>
-    public IInteractable FindTarget()
+    public IInteractable FindAimedTarget()
     {
         var cam = viewCamera != null ? viewCamera : Camera.main;
         if (cam == null) return null;

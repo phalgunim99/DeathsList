@@ -12,6 +12,12 @@ public interface IInteractable
 
     float HoldSeconds => 1f;
 
+    /// <summary>
+    /// True for small items the player can grab when standing next to them without the crosshair on them
+    /// (a mug at their feet, which the third-person camera can't look down at). See <see cref="Interactor"/>.
+    /// </summary>
+    bool GrabbableNearby => false;
+
     /// <summary>False hides the prompt (e.g. an item already taken).</summary>
     bool CanInteract { get; }
 
