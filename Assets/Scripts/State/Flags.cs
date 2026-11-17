@@ -97,10 +97,19 @@ public static class Flags
     public static readonly BoolFlag HasMat = new BoolFlag("has_mat");
     public static readonly BoolFlag Tried4Angles = new BoolFlag("tried_4_angles");
 
+    // Blackridge escape beats (EscapeObjectives). Each is set once and never cleared during a run.
+    /// <summary>Beat 1: the player got out of the cell house.</summary>
+    public static readonly BoolFlag LeftCellHouse = new BoolFlag("left_cell_house");
+    /// <summary>Beat 2: the transfer papers from the Records Annex are in the player's Papers.</summary>
+    public static readonly BoolFlag HasTransferPapers = new BoolFlag("has_transfer_papers");
+    /// <summary>Beat 3: the player reached the gate carrying the papers. The run is over.</summary>
+    public static readonly BoolFlag Escaped = new BoolFlag("escaped");
+
     public static readonly IReadOnlyList<FlagDef> All = new FlagDef[]
     {
         ReadLaptop, MarginCount, ReadAllTransferPages, OpenedAllCasePages, Marked847, ToldDekker, Route,
         ReadCorranForms, ComparedBills, FollowedLedger, ReadRedFolder, HasDoorLog, HasMat, Tried4Angles,
+        LeftCellHouse, HasTransferPapers, Escaped,
     };
 
     static Dictionary<string, FlagDef> byId;

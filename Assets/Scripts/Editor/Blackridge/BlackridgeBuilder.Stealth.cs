@@ -41,6 +41,8 @@ public static partial class BlackridgeBuilder
         // Mugs to throw, and the means to throw them (shared with Stealth/Place Throwables).
         ThrowableSetup.Place(parent);
         ThrowableSetup.AddCarrier(player);
+        // The three escape beats, the gate and the objective line (shared with Stealth/Set Up Escape).
+        EscapeSetup.Build(parent);
         new GameObject("StealthFeedback").AddComponent<StealthFeedback>().transform.SetParent(parent, false);
         new GameObject("StealthDebugHUD").AddComponent<StealthDebugHUD>().transform.SetParent(parent, false);
         BuildExtraDarkZones();
