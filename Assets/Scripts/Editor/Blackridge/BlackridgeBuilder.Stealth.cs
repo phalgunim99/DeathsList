@@ -28,12 +28,16 @@ public static partial class BlackridgeBuilder
     static void BuildStealth(Transform parent)
     {
         var tuning = EnsureTuning();
-        BuildPlayer(parent, tuning);
+        var player = BuildPlayer(parent, tuning);
         var director = new GameObject("StealthDirector").AddComponent<StealthDirector>();
         director.transform.SetParent(parent, false);
         var dso = new SerializedObject(director);
         dso.FindProperty("tuning").objectReferenceValue = tuning;
         dso.ApplyModifiedPropertiesWithoutUndo();
+        // Start in cell A1-04 and respawn there when caught (shared with the Player/Spawn In Cell and
+        // Stealth/Set Up Catch Consequence menu items).
+        var cellSpawn = PrisonerSpawn.PlaceInCell(player, parent);
+        CatchConsequenceSetup.Wire(director, cellSpawn, out _);
         new GameObject("StealthFeedback").AddComponent<StealthFeedback>().transform.SetParent(parent, false);
         new GameObject("StealthDebugHUD").AddComponent<StealthDebugHUD>().transform.SetParent(parent, false);
         BuildExtraDarkZones();
@@ -69,7 +73,7 @@ public static partial class BlackridgeBuilder
         }
     }
 
-    static void BuildPlayer(Transform parent, StealthTuning tuning)
+    static PlayerController BuildPlayer(Transform parent, StealthTuning tuning)
     {
         var player = new GameObject("Player") { tag = "Player" };
         player.transform.SetParent(parent, false);
@@ -116,6 +120,7 @@ public static partial class BlackridgeBuilder
             cso.FindProperty("target").objectReferenceValue = player.transform;
             cso.ApplyModifiedPropertiesWithoutUndo();
         }
+        return player.GetComponent<PlayerController>();
     }
 
     static void BuildExtraDarkZones()

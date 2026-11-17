@@ -6,11 +6,12 @@ using UnityEngine;
 /// Adds CatchConsequence to the Blackridge compound (a "CatchConsequence" object beside StealthDirector) and
 /// points its fallback spawn at PlayerSpawn_Cell. Re-runnable: an existing component is reused and only the
 /// spawn reference is refreshed, so tuned timings survive. Run Player/Spawn In Cell first to create the spawn.
+///
+/// BlackridgeBuilder.BuildStealth calls <see cref="Wire"/> too, so a compound rebuild keeps the catch consequence.
 /// </summary>
 public static class CatchConsequenceSetup
 {
     const string ScenePath = "Assets/Scenes/HMP_Blackridge_Compound.unity";
-    const string SpawnName = "PlayerSpawn_Cell";
 
     [MenuItem("Tools/Deaths List/Stealth/Set Up Catch Consequence")]
     static void Run()
@@ -26,8 +27,26 @@ public static class CatchConsequenceSetup
         var director = Object.FindFirstObjectByType<StealthDirector>();
         if (director == null) { Debug.LogError("[CatchSetup] No StealthDirector in the scene; nothing to hook."); return; }
 
+        var spawn = GameObject.Find(PrisonerSpawn.SpawnName);
+        if (spawn == null)
+            Debug.LogWarning($"[CatchSetup] No '{PrisonerSpawn.SpawnName}' in the scene; run Tools > Deaths List > Player > Spawn In Cell, then this again.");
+        var consequence = Wire(director, spawn != null ? spawn.transform : null, out bool created);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Selection.activeGameObject = consequence.gameObject;
+        Debug.Log($"[CatchSetup] {(created ? "Added" : "Updated")} CatchConsequence on '{consequence.name}', fallback spawn " +
+                  $"{(spawn != null ? $"'{PrisonerSpawn.SpawnName}' at {spawn.transform.position}" : "NOT set")}.", consequence);
+    }
+
+    /// <summary>
+    /// Finds or creates the CatchConsequence beside <paramref name="director"/> and sets its fallback spawn.
+    /// Edits the open scene only; the caller saves.
+    /// </summary>
+    public static CatchConsequence Wire(StealthDirector director, Transform fallbackSpawn, out bool created)
+    {
         var consequence = Object.FindFirstObjectByType<CatchConsequence>(FindObjectsInactive.Include);
-        bool created = consequence == null;
+        created = consequence == null;
         if (created)
         {
             var go = new GameObject("CatchConsequence");
@@ -37,17 +56,9 @@ public static class CatchConsequenceSetup
             consequence = Undo.AddComponent<CatchConsequence>(go);
         }
 
-        var spawn = GameObject.Find(SpawnName);
         var so = new SerializedObject(consequence);
-        so.FindProperty("fallbackSpawn").objectReferenceValue = spawn != null ? spawn.transform : null;
+        so.FindProperty("fallbackSpawn").objectReferenceValue = fallbackSpawn;
         so.ApplyModifiedProperties();
-        if (spawn == null)
-            Debug.LogWarning($"[CatchSetup] No '{SpawnName}' in the scene; run Tools > Deaths List > Player > Spawn In Cell, then this again.");
-
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        Selection.activeGameObject = consequence.gameObject;
-        Debug.Log($"[CatchSetup] {(created ? "Added" : "Updated")} CatchConsequence on '{consequence.name}', fallback spawn " +
-                  $"{(spawn != null ? $"'{SpawnName}' at {spawn.transform.position}" : "NOT set")}.", consequence);
+        return consequence;
     }
 }
