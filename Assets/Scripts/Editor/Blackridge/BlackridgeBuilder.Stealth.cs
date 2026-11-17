@@ -38,6 +38,9 @@ public static partial class BlackridgeBuilder
         // Stealth/Set Up Catch Consequence menu items).
         var cellSpawn = PrisonerSpawn.PlaceInCell(player, parent);
         CatchConsequenceSetup.Wire(director, cellSpawn, out _);
+        // Mugs to throw, and the means to throw them (shared with Stealth/Place Throwables).
+        ThrowableSetup.Place(parent);
+        ThrowableSetup.AddCarrier(player);
         new GameObject("StealthFeedback").AddComponent<StealthFeedback>().transform.SetParent(parent, false);
         new GameObject("StealthDebugHUD").AddComponent<StealthDebugHUD>().transform.SetParent(parent, false);
         BuildExtraDarkZones();
