@@ -75,8 +75,9 @@ public static partial class BlackridgeBuilder
         player.transform.SetParent(parent, false);
         player.transform.SetPositionAndRotation(PlayerSpawn, Quaternion.Euler(0, 90, 0));
         var cc = player.AddComponent<CharacterController>();
-        cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
-        cc.slopeLimit = 45f; cc.stepOffset = 0.3f; cc.skinWidth = 0.08f;
+        // Radius and skin match PlayerCapsuleSetup: 0.66 m effective width clears the 0.90 m cell doors.
+        cc.height = 1.8f; cc.radius = PlayerCapsuleSetup.Radius; cc.center = new Vector3(0, 0.9f, 0);
+        cc.slopeLimit = 45f; cc.stepOffset = 0.3f; cc.skinWidth = PlayerCapsuleSetup.SkinWidth;
         player.AddComponent<PlayerController>();
         var interactor = player.AddComponent<Interactor>();
         var prompt = player.AddComponent<InteractionPrompt>();
@@ -88,12 +89,8 @@ public static partial class BlackridgeBuilder
         so.FindProperty("tuning").objectReferenceValue = tuning;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(StarterChar + "/Models/Armature.fbx"), player.transform);
-        model.transform.localPosition = Vector3.zero;
-        model.transform.localRotation = Quaternion.identity;
-        var anim = model.GetComponent<Animator>();
-        anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(StarterChar + "/Animations/StarterAssetsThirdPerson.controller");
-        anim.applyRootMotion = false;
+        // Prisoner model, avatar and controller (shared with Tools/Deaths List/Player/Use Prisoner Model).
+        var model = PrisonerPlayerSetup.CreateModel(player.transform);
         var pa = model.AddComponent<PlayerAnimator>();
         var pso = new SerializedObject(pa);
         pso.FindProperty("player").objectReferenceValue = player.GetComponent<PlayerController>();
@@ -104,7 +101,12 @@ public static partial class BlackridgeBuilder
         pso.FindProperty("landClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(StarterChar + "/Sfx/Player_Land.wav");
         pso.ApplyModifiedPropertiesWithoutUndo();
         // Lit by both interior and exterior lights (see rendering layers).
-        foreach (var r in model.GetComponentsInChildren<Renderer>(true)) r.renderingLayerMask = InteriorLayer | ExteriorLayer;
+        // Recorded as prefab-instance overrides, or saving the scene reverts them to the FBX's mask.
+        foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+        {
+            r.renderingLayerMask = InteriorLayer | ExteriorLayer;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+        }
 
         var cam = Camera.main;
         if (cam != null)

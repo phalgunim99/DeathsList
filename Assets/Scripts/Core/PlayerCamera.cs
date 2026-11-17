@@ -127,6 +127,16 @@ public class PlayerCamera : MonoBehaviour
     }
 
     /// <summary>Switches between first and third person. The body is hidden in first person but keeps its shadow.</summary>
+    /// <summary>
+    /// Turns the view to <paramref name="newYaw"/>, level. For respawns: the camera owns yaw, and in first person
+    /// it also sets the body's facing every frame, so rotating the player alone would be undone.
+    /// </summary>
+    public void SnapTo(float newYaw)
+    {
+        yaw = newYaw;
+        pitch = 0f;
+    }
+
     public void SetFirstPerson(bool on)
     {
         firstPerson = on;

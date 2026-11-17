@@ -313,6 +313,20 @@ public class GuardPerception : MonoBehaviour
         Resume();
     }
 
+    /// <summary>
+    /// A fresh patrol after the player respawns: no awareness, no memory of where the player was, not alerted,
+    /// back on the patrol route. Unlike EndCaught this applies to every guard, not just the catcher.
+    /// </summary>
+    public void ResetAwareness()
+    {
+        Awareness = 0f;
+        previousAwareness = 0f;
+        CanSeePlayer = false;
+        Visibility = 0f;
+        LastSeenTime = -100f;
+        if (CurrentState != State.Patrol || Alerted) Resume();
+    }
+
     // ---------------------------------------------------------------- debug drawing
 
     /// <summary>Green at 0, amber at the investigate threshold, red when caught.</summary>

@@ -1,0 +1,14 @@
+Prisoner character — third-party source credits
+===============================================
+This character was assembled in Blender from two CC Attribution base
+meshes. The licence requires that these credits ship with the game
+(splash, credits screen or readme).
+
+  Body base mesh ....... "polyone"   (CC Attribution)
+  Head base mesh ....... "DEGUIDER"  (CC Attribution)
+
+Everything else -- costume, hair, shading, textures, skeleton edits --
+was authored for this project.
+
+Reference HDRI used for lookdev only (not shipped): "old_room" by
+Sergej Majboroda, PolyHaven (CC0).
