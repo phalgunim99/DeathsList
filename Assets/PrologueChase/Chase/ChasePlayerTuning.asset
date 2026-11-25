@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7994dc3ef2954fc28a58db141a37b1e, type: 3}
+  m_Name: ChasePlayerTuning
+  m_EditorClassIdentifier: Assembly-CSharp::StealthTuning
+  viewRange: 10
+  viewAngle: 60
+  verticalViewAngle: 40
+  eyeHeight: 1.65
+  darkZoneRange: 3
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 4294967289
+  peripheralMultiplier: 0.3
+  focalExponent: 1.5
+  partialOccluders:
+    serializedVersion: 2
+    m_Bits: 2
+  railingTransmission: 0.6
+  netTransmission: 0.5
+  fenceTransmission: 0.85
+  glassTransmission: 1
+  frostedGlassTransmission: 0.15
+  minVisibility: 0.1
+  sightCheckInterval: 0.1
+  sightCheckMargin: 2
+  standingProfile: 0.55
+  crouchingProfile: 0.35
+  inLightMultiplier: 2.2
+  litThreshold: 3
+  lightSampleInterval: 0.2
+  standingHeadHeight: 1.6
+  standingChestHeight: 1.25
+  crouchingHeadHeight: 1
+  crouchingChestHeight: 0.7
+  secondsToCatchClose: 2
+  secondsToCatchAtMaxRange: 8
+  closeDistance: 2
+  decayPerSecond: 0.15
+  searchDecayPerSecond: 0.04
+  investigateThreshold: 0.5
+  caughtThreshold: 1
+  investigateSeconds: 4
+  searchLookSeconds: 3
+  searchLookDirections: 3
+  searchLookSpread: 75
+  investigateWalkSpeed: 1.2
+  searchWalkSpeed: 1.5
+  turnSpeed: 220
+  maxFloorDifference: 1.2
+  alertEnabled: 1
+  alertRadius: 15
+  alertAwareness: 0.5
+  alertWalkSpeed: 1.8
+  caughtFreezeSeconds: 1.5
+  awarenessAfterCatch: 0
+  hearingSensitivity: 1
+  crouchNoiseRadius: 1
+  walkNoiseRadius: 3
+  runNoiseRadius: 9
+  loudSurfaceMultiplier: 1.6
+  crouchStepInterval: 0.6
+  walkStepInterval: 0.45
+  runStepInterval: 0.3
+  stillSpeed: 0.2

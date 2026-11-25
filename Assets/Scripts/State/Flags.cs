@@ -105,11 +105,33 @@ public static class Flags
     /// <summary>Beat 3: the player reached the gate carrying the papers. The run is over.</summary>
     public static readonly BoolFlag Escaped = new BoolFlag("escaped");
 
+    // Prologue chase: the three sightings (read much later, in the prison). Nothing on screen acknowledges them.
+    public static readonly BoolFlag SawLaptopTaken = new BoolFlag("saw_laptop_taken");
+    public static readonly BoolFlag SawWrongUniform = new BoolFlag("saw_wrong_uniform");
+    public static readonly BoolFlag SawCarPlate = new BoolFlag("saw_car_plate");
+
+    // Prologue chase: the flight record, set silently as things happen.
+    public static readonly BoolFlag RanAtAll = new BoolFlag("ran_at_all");
+    public static readonly BoolFlag VaultedFences = new BoolFlag("vaulted_fences");
+    public static readonly BoolFlag KnockedBins = new BoolFlag("knocked_bins");
+    public static readonly BoolFlag TriggeredSecurityLight = new BoolFlag("triggered_security_light");
+    public static readonly BoolFlag CrossedHighStreet = new BoolFlag("crossed_high_street");
+    public static readonly BoolFlag ClimbedScaffolding = new BoolFlag("climbed_scaffolding");
+    public static readonly BoolFlag EnteredUnderpass = new BoolFlag("entered_underpass");
+    public static readonly BoolFlag CrossedRailwayBridge = new BoolFlag("crossed_railway_bridge");
+    public static readonly BoolFlag WentTrackside = new BoolFlag("went_trackside");
+    public static readonly BoolFlag HidInBins = new BoolFlag("hid_in_bins");
+    /// <summary>Seconds of the four minutes survived (the furthest the clock got), 0 to 240.</summary>
+    public static readonly CounterFlag TimeSurvived = new CounterFlag("time_survived", 0, 0, 240);
+
     public static readonly IReadOnlyList<FlagDef> All = new FlagDef[]
     {
         ReadLaptop, MarginCount, ReadAllTransferPages, OpenedAllCasePages, Marked847, ToldDekker, Route,
         ReadCorranForms, ComparedBills, FollowedLedger, ReadRedFolder, HasDoorLog, HasMat, Tried4Angles,
         LeftCellHouse, HasTransferPapers, Escaped,
+        SawLaptopTaken, SawWrongUniform, SawCarPlate,
+        RanAtAll, VaultedFences, KnockedBins, TriggeredSecurityLight, CrossedHighStreet, ClimbedScaffolding,
+        EnteredUnderpass, CrossedRailwayBridge, WentTrackside, HidInBins, TimeSurvived,
     };
 
     static Dictionary<string, FlagDef> byId;

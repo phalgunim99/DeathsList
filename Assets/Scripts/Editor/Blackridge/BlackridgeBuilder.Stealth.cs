@@ -13,7 +13,7 @@ public static partial class BlackridgeBuilder
     static readonly Vector3 PlayerSpawn = new Vector3(59f, 0.06f, 15f);
 
     /// <summary>Created once; never overwritten, so tuned values survive rebuilds.</summary>
-    static StealthTuning EnsureTuning()
+    internal static StealthTuning EnsureTuning()
     {
         var t = AssetDatabase.LoadAssetAtPath<StealthTuning>(TuningPath);
         if (t != null) return t;
@@ -78,7 +78,7 @@ public static partial class BlackridgeBuilder
         }
     }
 
-    static PlayerController BuildPlayer(Transform parent, StealthTuning tuning)
+    internal static PlayerController BuildPlayer(Transform parent, StealthTuning tuning)
     {
         var player = new GameObject("Player") { tag = "Player" };
         player.transform.SetParent(parent, false);

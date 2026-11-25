@@ -63,6 +63,8 @@ public class PlayerController : MonoBehaviour
     public bool InputEnabled { get; set; } = true;
     public float WalkSpeed => walkSpeed;
     public float SprintSpeed => sprintSpeed;
+    /// <summary>An upper limit on ground speed set by other systems (stamina: an exhausted man can only jog). Unlimited by default.</summary>
+    public float SpeedCap { get; set; } = float.PositiveInfinity;
 
     /// <summary>Raised when Kill() takes effect.</summary>
     public event Action Killed;
@@ -95,6 +97,7 @@ public class PlayerController : MonoBehaviour
         CrouchAmount = Mathf.MoveTowards(CrouchAmount, IsCrouching ? 1f : 0f, crouchBlendSpeed * Time.deltaTime);
         IsSprinting = hasInput && !IsCrouching && moveDirection.sqrMagnitude > 0.01f && Input.GetKey(sprintKey);
         float targetSpeed = IsCrouching ? crouchSpeed : IsSprinting ? sprintSpeed : walkSpeed;
+        targetSpeed = Mathf.Min(targetSpeed, SpeedCap);
 
         // Ease planar velocity toward the target so starts and stops aren't instant.
         // On a slide (e.g. ice) steering is reduced and an outside push is added.
