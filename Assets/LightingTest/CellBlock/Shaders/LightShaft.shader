@@ -3,7 +3,7 @@
 // Each pixel computes exactly how far the view ray travels inside the cone (clipped by scene depth),
 // so shafts brighten when you look along or up through them and are occluded by geometry.
 // With _Mirror on, a Y-mirrored copy draws the shaft's reflection on wet floor pixels.
-Shader "DeathsList/LightShaft"
+Shader "Blackridge/LightShaft"
 {
     Properties
     {

@@ -3,10 +3,11 @@ using UnityEngine;
 /// <summary>
 /// On-screen detection readout for tuning: hidden or not, guards currently seeing the player,
 /// highest awareness (and which guard), current noise radius, plus gait, light and surface.
+/// Off by default; F1 in the Editor and development builds (see DebugOverlays).
 /// </summary>
 public class StealthDebugHUD : MonoBehaviour
 {
-    [SerializeField] private bool show = true;
+    [Tooltip("F1 shows it in the Editor and development builds; it is always off to begin with (DebugOverlays).")]
     [SerializeField] private KeyCode toggleKey = KeyCode.F1;
     [SerializeField] private Vector2 position = new Vector2(16, 16);
     [SerializeField] private float width = 380f;
@@ -24,7 +25,7 @@ public class StealthDebugHUD : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(toggleKey)) show = !show;
+        if (DebugOverlays.TogglesAllowed && Input.GetKeyDown(toggleKey)) DebugOverlays.StealthReadout = !DebugOverlays.StealthReadout;
         if (Time.unscaledTime - windowStart >= 1f)
         {
             checksPerSecond = GuardPerception.LineOfSightChecks;
@@ -35,7 +36,7 @@ public class StealthDebugHUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!show) return;
+        if (!DebugOverlays.StealthReadout) return;
         if (style == null)
         {
             style = new GUIStyle(GUI.skin.label) { fontSize = fontSize, richText = true };

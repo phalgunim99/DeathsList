@@ -15,7 +15,7 @@ public static class PrisonerHeadDiagnostic
 {
     const string ModelPath = "Assets/Characters/Prisoner/Mesh/Prisoner.fbx";
 
-    [MenuItem("Tools/Deaths List/Player/Diagnose Head Orientation")]
+    [MenuItem("Tools/Blackridge/Player/Diagnose Head Orientation")]
     static void Run()
     {
         // A -- straight from the FBX, with nothing driving it. This is the import baseline.

@@ -1,7 +1,7 @@
 // Fake volumetric daylight beam through a window. Drawn on a unit cube (scaled by the transform);
 // light travels along local +Z. Each pixel integrates a soft-edged density along the part of the
 // view ray inside the box, clipped by scene depth, so beams are occluded by geometry.
-Shader "DeathsList/LightBeamBox"
+Shader "Blackridge/LightBeamBox"
 {
     Properties
     {

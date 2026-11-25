@@ -38,10 +38,10 @@ public static partial class BlackridgeBuilder
 
     // ------------------------------------------------------------------ menu
 
-    [MenuItem("Tools/Deaths List/Blackridge/Build Compound")]
+    [MenuItem("Tools/Blackridge/Prison/Build Compound")]
     static void BuildMenu() => Build(false);
 
-    [MenuItem("Tools/Deaths List/Blackridge/Build Compound (regenerate textures)")]
+    [MenuItem("Tools/Blackridge/Prison/Build Compound (regenerate textures)")]
     static void BuildRegenMenu() => Build(true);
 
     public static void Build(bool regenerateTextures)
@@ -102,7 +102,7 @@ public static partial class BlackridgeBuilder
                   $"{root.Find("People/Guards").childCount} guards, {root.Find("People/Prisoners").childCount} prisoners, {darkPockets.childCount} dark pockets, {routeRoot.childCount} routes, {coverRoot.GetComponentsInChildren<Collider>().Length} cover objects.");
     }
 
-    [MenuItem("Tools/Deaths List/Blackridge/Rebake Probes")]
+    [MenuItem("Tools/Blackridge/Prison/Rebake Probes")]
     public static void BakeProbes()
     {
         foreach (var p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
@@ -118,7 +118,7 @@ public static partial class BlackridgeBuilder
 
     // ------------------------------------------------------------------ screenshots
 
-    [MenuItem("Tools/Deaths List/Blackridge/Capture Shots")]
+    [MenuItem("Tools/Blackridge/Prison/Capture Shots")]
     public static void CaptureShots()
     {
         var cam = Camera.main;
@@ -920,14 +920,14 @@ public static partial class BlackridgeBuilder
         mBulb = Unlit("M_BR_BulbWarm", new Color(1f, 0.62f, 0.3f) * 5f);
         mLens = Unlit("M_BR_SearchlightLens", new Color(1f, 0.97f, 0.9f) * 14f);
 
-        mBeam = Custom("M_BR_DaylightBeam", "DeathsList/LightBeamBox", m =>
+        mBeam = Custom("M_BR_DaylightBeam", "Blackridge/LightBeamBox", m =>
         {
             m.SetColor("_Color", new Color(1f, 0.9f, 0.74f));
             m.SetFloat("_Intensity", 0.055f);
             m.SetFloat("_EdgeSoftness", 0.2f);
             m.SetFloat("_EndBrightness", 0.45f);
         });
-        mSearchBeam = Custom("M_BR_SearchlightBeam", "DeathsList/LightShaft", m =>
+        mSearchBeam = Custom("M_BR_SearchlightBeam", "Blackridge/LightShaft", m =>
         {
             m.SetColor("_Color", new Color(0.95f, 0.95f, 0.88f));
             m.SetFloat("_Intensity", 0.02f);
@@ -939,7 +939,7 @@ public static partial class BlackridgeBuilder
             m.SetFloat("_EdgeSoftness", 1.4f);
             m.SetFloat("_NearFade", 0.5f);
         });
-        textMat = Custom("M_BR_WorldText", "DeathsList/WorldText", m => m.SetTexture("_MainTex", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture));
+        textMat = Custom("M_BR_WorldText", "Blackridge/WorldText", m => m.SetTexture("_MainTex", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture));
 
         noShadow.Clear(); nonSolid.Clear();
         foreach (var m in new[] { mGlass, mGlassFrosted, mNet, mTube, mBulb, mLens, mScreen, mLineWhite, mLineYellow }) noShadow.Add(m);

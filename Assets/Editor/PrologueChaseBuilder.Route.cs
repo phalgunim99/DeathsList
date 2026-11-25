@@ -185,15 +185,17 @@ public static partial class PrologueChaseBuilder
 
     static void BuildPolice(Kit k, Transform p, Transform lt)
     {
-        var police = Child(p, "PoliceScene");
-        PoliceVehicle(k, police, new Vector3(-0.4f, 0, 66.2f), -24f, false, 0.0f);
-        PoliceVehicle(k, police, new Vector3(1.55f, 0, 72.8f), 178f, true, 0.37f);
-        PoliceVehicle(k, police, new Vector3(-1.5f, 0, 79f), 6f, true, 0.71f);
-
         // Tape across the street, and across No. 14's gate.
         BB(k.Visual(mTape), -7.25f, 0.98f, 63.19f, 7.25f, 1.03f, 63.21f);
         foreach (float x in new[] { -7f, -3.4f, 3.4f, 7f })   // cones the tape is tied to
             k[mHiVis].Cyl(new Vector3(x, 0.1f, 63.2f), new Vector3(x, 1.05f, 63.2f), 0.06f, 6);
+        // The title backdrop has no vehicles or people: only the tape, and its own strobes (see .Backdrop).
+        if (!cardenPoliceScene) return;
+
+        var police = Child(p, "PoliceScene");
+        PoliceVehicle(k, police, new Vector3(-0.4f, 0, 66.2f), -24f, false, 0.0f);
+        PoliceVehicle(k, police, new Vector3(1.55f, 0, 72.8f), 178f, true, 0.37f);
+        PoliceVehicle(k, police, new Vector3(-1.5f, 0, 79f), 6f, true, 0.71f);
 
         // A covered stretcher coming out of No. 14 (door z 70.5-71.5), carried by two officers.
         float sz = 71.0f;

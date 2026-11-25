@@ -25,7 +25,7 @@ public static class PrisonerSpawn
     static Vector3 SpawnPos => new Vector3(CellCentreX, 0.06f, 15.25f);
     const float SpawnYaw = 0f;          // +Z, looking at the cell door
 
-    [MenuItem("Tools/Deaths List/Player/Spawn In Cell")]
+    [MenuItem("Tools/Blackridge/Player/Spawn In Cell")]
     static void Run()
     {
         var scene = EditorSceneManager.GetActiveScene();

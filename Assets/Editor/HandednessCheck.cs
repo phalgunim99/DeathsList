@@ -13,7 +13,7 @@ public static class HandednessCheck
     const string Ours = "Assets/Characters/Prisoner/Mesh/Prisoner.fbx";
     const string Reference = "Assets/npc_casual_set_00/Mesh/npc_hmn_01f.fbx";
 
-    [MenuItem("Tools/Deaths List/Player/Compare Handedness With Reference Rig")]
+    [MenuItem("Tools/Blackridge/Player/Compare Handedness With Reference Rig")]
     static void Run()
     {
         var a = Measure(Ours, "OURS      ");

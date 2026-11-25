@@ -20,7 +20,7 @@ public static partial class BlackridgeBuilder
 
         doc = ScriptableObject.CreateInstance<Document>();
         doc.id = "TEST_TransferForm";
-        doc.title = "Transfer of custody (test)";
+        doc.title = "Transfer of custody";
         doc.canBeSigned = true;
         doc.pages.Add(new DocumentPage
         {

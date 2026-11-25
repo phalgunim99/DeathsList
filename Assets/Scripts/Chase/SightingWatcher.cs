@@ -33,7 +33,17 @@ public class SightingWatcher : MonoBehaviour
         player = FindAnyObjectByType<PlayerController>();
         flag = Flags.Find(flagId) as BoolFlag;
         if (flag == null) Debug.LogError($"[Sighting] '{flagId}' is not a bool flag.", this);
-        ChaseDirector.Restarted += _ => { if (flag != null) Seen = GameState.Get(flag); dwell = 0f; };
+    }
+
+    // Unsubscribed on disable: the chase can be loaded again from the title screen, and a static event would
+    // otherwise keep every previous run's watchers alive.
+    private void OnEnable() => ChaseDirector.Restarted += OnRestarted;
+    private void OnDisable() => ChaseDirector.Restarted -= OnRestarted;
+
+    private void OnRestarted(int checkpoint)
+    {
+        if (flag != null) Seen = GameState.Get(flag);
+        dwell = 0f;
     }
 
     private void Update()

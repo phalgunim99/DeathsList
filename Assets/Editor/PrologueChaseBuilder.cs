@@ -48,7 +48,7 @@ public static partial class PrologueChaseBuilder
 
     // ------------------------------------------------------------------ menu
 
-    [MenuItem("Tools/Deaths List/Prologue Chase/Build Scene")]
+    [MenuItem("Tools/Blackridge/Prologue Chase/Build Scene")]
     public static void Build()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[PrologueChase] Exit Play mode first."); return; }
@@ -109,7 +109,7 @@ public static partial class PrologueChaseBuilder
                   $"{boundsRoot.childCount} invisible walls.");
     }
 
-    [MenuItem("Tools/Deaths List/Prologue Chase/Rebake Probes")]
+    [MenuItem("Tools/Blackridge/Prologue Chase/Rebake Probes")]
     public static void BakeProbes()
     {
         foreach (var p in Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None))
@@ -125,7 +125,7 @@ public static partial class PrologueChaseBuilder
 
     // ------------------------------------------------------------------ screenshots
 
-    [MenuItem("Tools/Deaths List/Prologue Chase/Capture Shots")]
+    [MenuItem("Tools/Blackridge/Prologue Chase/Capture Shots")]
     public static void CaptureShots()
     {
         var cam = Camera.main;
@@ -817,10 +817,22 @@ public static partial class PrologueChaseBuilder
         AssetDatabase.SaveAssets();
     }
 
+    /// <summary>
+    /// Writes the material to its asset, updating an existing one in place: its GUID never changes (the title screen's
+    /// backdrop uses these materials too), and an unchanged material leaves its file untouched.
+    /// </summary>
     static Material SaveMat(Material m)
     {
         string path = $"{MatDir}/{m.name}.mat";
-        AssetDatabase.DeleteAsset(path);
+        var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (existing != null)
+        {
+            EditorUtility.CopySerialized(m, existing);
+            existing.name = m.name;
+            EditorUtility.SetDirty(existing);
+            Object.DestroyImmediate(m);
+            return existing;
+        }
         AssetDatabase.CreateAsset(m, path);
         return m;
     }

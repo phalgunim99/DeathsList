@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2df6a6c672bb4e4ea387584f782793f, type: 3}
+  m_Name: GameFlow
+  m_EditorClassIdentifier: Assembly-CSharp::GameFlowConfig
+  sequence:
+  - Title
+  - PrologueComic
+  - Prologue_Chase
+  - HMP_Blackridge_Compound
+  titleFadeOut: 1.5
+  titleBeat: 0.4
+  comicHold: 2
+  fadeUp: 1.5
+  chaseEndHold: 2
+  cardFade: 0.8
+  firstCard: '7:55 p.m.
+
+    According to the official record, nothing important
+    happened after that.'
+  firstCardHold: 4
+  blackBeat: 1
+  secondCard: Eight months later.
+  secondCardHold: 3
+  prisonBlack: 2
+  prisonSpawn: {x: 57, y: 0.06, z: 22.5}
+  prisonSpawnYaw: 90
+  prisonFirstPerson: 1
+  escapeWindow: 2.5
+  returnFade: 1

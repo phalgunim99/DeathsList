@@ -218,4 +218,9 @@ public class PrisonCharacter : MonoBehaviour
         if (routine == Routine.Loop && waypoints.Length > 2)
             Gizmos.DrawLine(waypoints[waypoints.Length - 1] + Vector3.up * 0.1f, waypoints[0] + Vector3.up * 0.1f);
     }
+
+    // The walk clips carry footstep and landing events (the player's steps use them). Guards and prisoners make no step
+    // sounds yet, but every event needs a receiver: without these, every footstep of every NPC logs an error.
+    private void OnFootstep(AnimationEvent e) { }
+    private void OnLand(AnimationEvent e) { }
 }

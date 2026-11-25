@@ -29,7 +29,7 @@ public static class ThrowableSetup
         ("Mug_Atrium",      new Vector3(88.00f, 0.14f, 18.60f)),
     };
 
-    [MenuItem("Tools/Deaths List/Stealth/Place Throwables")]
+    [MenuItem("Tools/Blackridge/Stealth/Place Throwables")]
     static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[Throwables] Exit Play mode first."); return; }

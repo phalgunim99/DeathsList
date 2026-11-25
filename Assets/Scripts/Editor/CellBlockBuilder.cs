@@ -50,10 +50,10 @@ public static class CellBlockBuilder
 
     // ------------------------------------------------------------------ menu
 
-    [MenuItem("Tools/Deaths List/Lighting Test/Build Cell Block Scene")]
+    [MenuItem("Tools/Blackridge/Lighting Test/Build Cell Block Scene")]
     public static void Build() => Build(false);
 
-    [MenuItem("Tools/Deaths List/Lighting Test/Build Cell Block Scene (regenerate textures)")]
+    [MenuItem("Tools/Blackridge/Lighting Test/Build Cell Block Scene (regenerate textures)")]
     public static void BuildRegen() => Build(true);
 
     public static void Build(bool regenerateTextures)
@@ -98,7 +98,7 @@ public static class CellBlockBuilder
         Debug.Log($"[CellBlock] Built {ScenePath}: {generatedMeshes.Count} meshes, {Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length} lights.");
     }
 
-    [MenuItem("Tools/Deaths List/Lighting Test/Rebake Cell Block Probes")]
+    [MenuItem("Tools/Blackridge/Lighting Test/Rebake Cell Block Probes")]
     public static void BakeProbes()
     {
         SimulateParticles();
@@ -114,7 +114,7 @@ public static class CellBlockBuilder
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
     }
 
-    [MenuItem("Tools/Deaths List/Lighting Test/Capture Cell Block Shots")]
+    [MenuItem("Tools/Blackridge/Lighting Test/Capture Cell Block Shots")]
     public static void CaptureShots()
     {
         var cam = Camera.main;
@@ -961,16 +961,16 @@ public static class CellBlockBuilder
             m.SetFloat("_RBot", ShaftBottomRadius);
             m.SetFloat("_Length", ShaftLength);
         };
-        mShaft = Custom("M_LightShaft", "DeathsList/LightShaft", shaft);
-        mShaftReflection = Custom("M_LightShaftReflection", "DeathsList/LightShaft", m =>
+        mShaft = Custom("M_LightShaft", "Blackridge/LightShaft", shaft);
+        mShaftReflection = Custom("M_LightShaftReflection", "Blackridge/LightShaft", m =>
         {
             shaft(m);
             m.SetFloat("_Mirror", 1);
             m.SetFloat("_FloorY", 0);
             m.SetFloat("_Reflectance", 3f);       // past physical (~0.85): concept-art wet floors read as near-mirrors
         });
-        mDust = Custom("M_Dust", "DeathsList/SoftAdditive", m => m.SetColor("_Color", new Color(0.9f, 1.05f, 1.35f) * 0.45f));
-        mHaze = Custom("M_Haze", "DeathsList/SoftAdditive", m =>
+        mDust = Custom("M_Dust", "Blackridge/SoftAdditive", m => m.SetColor("_Color", new Color(0.9f, 1.05f, 1.35f) * 0.45f));
+        mHaze = Custom("M_Haze", "Blackridge/SoftAdditive", m =>
         {
             m.SetColor("_Color", new Color(0.03f, 0.04f, 0.055f));
             m.SetFloat("_Falloff", 1.5f);

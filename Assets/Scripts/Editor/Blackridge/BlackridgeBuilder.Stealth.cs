@@ -98,7 +98,7 @@ public static partial class BlackridgeBuilder
         so.FindProperty("tuning").objectReferenceValue = tuning;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // Prisoner model, avatar and controller (shared with Tools/Deaths List/Player/Use Prisoner Model).
+        // Prisoner model, avatar and controller (shared with Tools/Blackridge/Player/Use Prisoner Model).
         var model = PrisonerPlayerSetup.CreateModel(player.transform);
         var pa = model.AddComponent<PlayerAnimator>();
         var pso = new SerializedObject(pa);

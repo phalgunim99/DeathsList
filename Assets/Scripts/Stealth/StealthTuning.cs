@@ -4,7 +4,7 @@ using UnityEngine;
 /// Every detection number in one asset, shared by all guards and the player, so it can be tuned
 /// live in the Inspector (Play mode edits stick). Defaults are the design document's starting values.
 /// </summary>
-[CreateAssetMenu(menuName = "Deaths List/Stealth Tuning", fileName = "StealthTuning")]
+[CreateAssetMenu(menuName = "Blackridge/Stealth Tuning", fileName = "StealthTuning")]
 public class StealthTuning : ScriptableObject
 {
     [Header("Vision cone")]

@@ -6,12 +6,21 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Title.unity
+    guid: 8aabc4e791cad4087bc6efcccd45edec
+  - enabled: 1
+    path: Assets/Scenes/PrologueComic.unity
+    guid: 25bbd24c3c2014982ade7e34b1144bda
+  - enabled: 1
+    path: Assets/Scenes/Prologue_Chase.unity
+    guid: b0c106399f60d4c2a8874d8e61a90ff3
   - enabled: 1
     path: Assets/Scenes/HMP_Blackridge_Compound.unity
     guid: ff855c4ea9f774617b8c43dfbcbc9694
-  - enabled: 1
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
     path: Assets/Scenes/CoreTest.unity
     guid: 6f9cf4ebf4cbe4b91bed2b5a5c398daf
   m_configObjects:

@@ -6,7 +6,7 @@ using UnityEngine;
 /// (so every tell and arming cue is exactly as designed). Each template is authored in
 /// a route-local frame: origin on the route's centreline, +Z along the direction of travel.
 /// </summary>
-[CreateAssetMenu(menuName = "Deaths List/Hazard Pool")]
+[CreateAssetMenu(menuName = "Blackridge/Hazard Pool")]
 public class HazardPool : ScriptableObject
 {
     /// <summary>What a hazard occupies, for stacking: floor and overhead can share a stretch; a sweep can't.</summary>

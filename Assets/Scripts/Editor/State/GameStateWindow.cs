@@ -90,13 +90,13 @@ static class GameStateGUI
     }
 }
 
-/// <summary>Tools > Deaths List > Game State: every flag and its value at a glance, live in Play mode.</summary>
+/// <summary>Tools > Blackridge > Game State: every flag and its value at a glance, live in Play mode.</summary>
 public class GameStateWindow : EditorWindow
 {
     Vector2 scroll;
     bool showSaved;
 
-    [MenuItem("Tools/Deaths List/Game State")]
+    [MenuItem("Tools/Blackridge/Game State")]
     static void Open() => GetWindow<GameStateWindow>("Game State");
 
     void OnEnable() => GameState.FlagChanged += OnFlagChanged;

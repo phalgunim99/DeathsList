@@ -1,5 +1,5 @@
 // Soft round additive particle (dust motes, glowing fog). Needs no texture.
-Shader "DeathsList/SoftAdditive"
+Shader "Blackridge/SoftAdditive"
 {
     Properties
     {

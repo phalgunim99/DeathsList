@@ -21,7 +21,7 @@ public struct FlagValue
 /// <summary>
 /// The one object holding every game flag (see <see cref="Flags"/>). Created automatically before the first
 /// scene loads and kept across scene changes, so a document read in one level still counts in a later one.
-/// Select it under DontDestroyOnLoad in Play mode, or open Tools > Deaths List > Game State, to see every flag.
+/// Select it under DontDestroyOnLoad in Play mode, or open Tools > Blackridge > Game State, to see every flag.
 ///
 /// Read and write flags through the static helpers: <c>GameState.Get(Flags.HasMat)</c>,
 /// <c>GameState.Set(Flags.Route, RouteChoice.Left)</c>, <c>GameState.Add(Flags.MarginCount)</c>.

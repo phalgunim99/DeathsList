@@ -58,6 +58,8 @@ public class EscapeObjectives : MonoBehaviour
 
     private void Update()
     {
+        // The objective line is a development aid: off by default, F2 in the Editor and development builds.
+        if (DebugOverlays.TogglesAllowed && Input.GetKeyDown(KeyCode.F2)) DebugOverlays.ObjectiveLine = !DebugOverlays.ObjectiveLine;
         if (GameState.Instance == null) return;
         if (player == null) player = FindAnyObjectByType<PlayerController>();
 
@@ -140,7 +142,7 @@ public class EscapeObjectives : MonoBehaviour
         }
 
         lineStyle.fontSize = Mathf.RoundToInt(24 * scale);
-        Shadowed(new Rect(0, 24 * scale, Screen.width, 40 * scale), ObjectiveText, lineStyle, scale);
+        if (DebugOverlays.ObjectiveLine) Shadowed(new Rect(0, 24 * scale, Screen.width, 40 * scale), ObjectiveText, lineStyle, scale);
         if (Time.unscaledTime < hintUntil)
             Shadowed(new Rect(0, 60 * scale, Screen.width, 40 * scale), needPapersText, lineStyle, scale, new Color(1f, 0.8f, 0.35f, 0.95f));
     }

@@ -22,6 +22,9 @@ public static class InputLock
         Cursor.visible = true;
     }
 
+    /// <summary>Drops every owner (leaving a scene with a page still open). The cursor is left to the next scene.</summary>
+    public static void Clear() => owners.Clear();
+
     public static void Release(object owner)
     {
         if (!owners.Remove(owner) || owners.Count > 0) return;

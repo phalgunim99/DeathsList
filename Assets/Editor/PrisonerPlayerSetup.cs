@@ -25,7 +25,7 @@ public static class PrisonerPlayerSetup
     const string ModelName = "Prisoner";
     const uint DefaultRenderingLayers = 3u;   // Exterior | Interior, as BlackridgeBuilder uses
 
-    [MenuItem("Tools/Deaths List/Player/Use Prisoner Model")]
+    [MenuItem("Tools/Blackridge/Player/Use Prisoner Model")]
     static void Run()
     {
         try

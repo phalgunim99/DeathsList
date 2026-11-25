@@ -13,7 +13,7 @@ public static class CatchConsequenceSetup
 {
     const string ScenePath = "Assets/Scenes/HMP_Blackridge_Compound.unity";
 
-    [MenuItem("Tools/Deaths List/Stealth/Set Up Catch Consequence")]
+    [MenuItem("Tools/Blackridge/Stealth/Set Up Catch Consequence")]
     static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[CatchSetup] Exit Play mode first."); return; }
@@ -29,7 +29,7 @@ public static class CatchConsequenceSetup
 
         var spawn = GameObject.Find(PrisonerSpawn.SpawnName);
         if (spawn == null)
-            Debug.LogWarning($"[CatchSetup] No '{PrisonerSpawn.SpawnName}' in the scene; run Tools > Deaths List > Player > Spawn In Cell, then this again.");
+            Debug.LogWarning($"[CatchSetup] No '{PrisonerSpawn.SpawnName}' in the scene; run Tools > Blackridge > Player > Spawn In Cell, then this again.");
         var consequence = Wire(director, spawn != null ? spawn.transform : null, out bool created);
 
         EditorSceneManager.MarkSceneDirty(scene);

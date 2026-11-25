@@ -22,7 +22,7 @@ public static partial class BlackridgeBuilder
 
     static readonly List<GameObject> guardPrefabs = new List<GameObject>(), prisonerPrefabs = new List<GameObject>();
 
-    [MenuItem("Tools/Deaths List/Blackridge/Build Guard and Prisoner Prefabs")]
+    [MenuItem("Tools/Blackridge/Prison/Build Guard and Prisoner Prefabs")]
     public static void BuildCharacterPrefabs()
     {
         Directory.CreateDirectory(CharDir);
@@ -240,7 +240,7 @@ public static partial class BlackridgeBuilder
 
     // ------------------------------------------------------------------ verification shots (Play mode)
 
-    [MenuItem("Tools/Deaths List/Blackridge/Capture People Shots (enter Play mode first)")]
+    [MenuItem("Tools/Blackridge/Prison/Capture People Shots (enter Play mode first)")]
     public static void CapturePeopleShots()
     {
         var cam = Camera.main;

@@ -1,6 +1,6 @@
 // Depth-tested text for 3D signage. The legacy TextMesh font material draws on top of everything;
 // this one sorts with the scene. Colour comes from the TextMesh vertex colour.
-Shader "DeathsList/WorldText"
+Shader "Blackridge/WorldText"
 {
     Properties
     {

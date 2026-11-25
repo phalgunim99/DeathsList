@@ -7,7 +7,7 @@ using UnityEngine;
 /// folder so the Papers screen can reopen it in any scene. What reading, marking and signing do to the game's flags
 /// is set here too, so levels need no code for them; the game never shows the player any of it.
 /// </summary>
-[CreateAssetMenu(menuName = "Deaths List/Document", fileName = "Document")]
+[CreateAssetMenu(menuName = "Blackridge/Document", fileName = "Document")]
 public class Document : ScriptableObject
 {
     [Tooltip("Stable id used in save files. Defaults to the asset name; don't change it once saves exist.")]

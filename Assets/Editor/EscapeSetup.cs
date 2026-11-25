@@ -25,7 +25,7 @@ public static class EscapeSetup
     static readonly Bounds Gate = new Bounds(new Vector3(198f, 1.5f, 19.25f), new Vector3(5.6f, 3f, 4.5f));
     static readonly Vector3 PapersOnDesk = new Vector3(81.45f, 0.811f, 51.3f);
 
-    [MenuItem("Tools/Deaths List/Stealth/Set Up Escape")]
+    [MenuItem("Tools/Blackridge/Stealth/Set Up Escape")]
     static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[EscapeSetup] Exit Play mode first."); return; }

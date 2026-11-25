@@ -14,7 +14,7 @@ public static class PlayerCapsuleSetup
     public const float Radius = 0.30f;
     public const float SkinWidth = 0.03f;
 
-    [MenuItem("Tools/Deaths List/Player/Set Capsule Clearance")]
+    [MenuItem("Tools/Blackridge/Player/Set Capsule Clearance")]
     static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[Capsule] Exit Play mode first."); return; }

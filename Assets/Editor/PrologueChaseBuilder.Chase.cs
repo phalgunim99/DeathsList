@@ -107,6 +107,9 @@ public static partial class PrologueChaseBuilder
         var (rig, rigLight) = BuildArrestRig(chase);
 
         // ---- the director
+        // The way back to the title screen in the standalone player (after the ending, or Esc twice).
+        chase.gameObject.AddComponent<ChaseExit>();
+
         var director = chase.gameObject.AddComponent<ChaseDirector>();
         var so = new SerializedObject(director);
         so.FindProperty("player").objectReferenceValue = player;
