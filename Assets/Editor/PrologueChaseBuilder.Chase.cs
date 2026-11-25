@@ -90,9 +90,11 @@ public static partial class PrologueChaseBuilder
         var sightings = Child(chase, "Sightings");
         Sighting(sightings, "LaptopTaken", "saw_laptop_taken", new[] { new Bounds(new Vector3(-26.75f, 1.2f, 55.0f), new Vector3(3.2f, 2.4f, 2.8f)) },
             new[] { laptop.transform }, false, Vector3.zero, laptop, 40f, 9f, 0.8f);
-        Sighting(sightings, "WrongUniform", "saw_wrong_uniform",
+        // No radio: a close, held look at one of them, at the chest where an officer's handset is always clipped.
+        // Where they come closest: the back gardens, and the scaffold boards with one climbing after him.
+        Sighting(sightings, "NoRadio", "saw_no_radio",
             new[] { new Bounds(new Vector3(-55.25f, 1.5f, 56f), new Vector3(8f, 3f, 12f)), new Bounds(new Vector3(-83.2f, 7f, 117f), new Vector3(2f, 2.6f, 20f)) },
-            new Transform[0], true, new Vector3(0, 0.12f, 0), null, 7f, 22f, 1.0f);
+            new Transform[0], true, new Vector3(0, 1.35f, 0), null, 8f, 15f, 1.0f);
         Sighting(sightings, "CarPlate", "saw_car_plate",
             new[] { new Bounds(new Vector3(-88.75f, 2f, 97f), new Vector3(13.5f, 5f, 84f)), new Bounds(new Vector3(-58.5f, 6.6f, 240f), new Vector3(3f, 2.4f, 30f)) },
             new[] { carA.Find("Plate"), carB.Find("Plate") }, false, Vector3.zero, null, 20f, 14f, 0.6f);

@@ -4,7 +4,7 @@ using UnityEngine;
 /// One of the three optional sightings. Sets its flag, silently, once the player has held a clear look at the
 /// target: standing in one of the regions (close to danger), the target within range, near the centre of the
 /// camera's view, in line of sight from his eyes, for a moment. Nothing on screen acknowledges it.
-/// Targets are fixed transforms, or every hunter (their boots) when <see cref="watchHunters"/> is set.
+/// Targets are fixed transforms, or every hunter (at targetOffset: the chest, for the missing radio) when <see cref="watchHunters"/> is set.
 /// </summary>
 public class SightingWatcher : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class SightingWatcher : MonoBehaviour
     [SerializeField] private Bounds[] regions = new Bounds[0];
     [SerializeField] private Transform[] targets = new Transform[0];
     [SerializeField] private bool watchHunters;
-    [Tooltip("Added to each target's position (e.g. down to the boots).")]
+    [Tooltip("Added to each target's position (e.g. up to a hunter's chest).")]
     [SerializeField] private Vector3 targetOffset;
     [Tooltip("Only counts while this object is active (the laptop in his hands, the car still there).")]
     [SerializeField] private GameObject requireActive;

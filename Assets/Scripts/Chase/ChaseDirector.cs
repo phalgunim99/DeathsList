@@ -123,7 +123,7 @@ public class ChaseDirector : MonoBehaviour
     {
         stealth = player.GetComponent<PlayerStealth>();
         // The chase is the start of the story: its flags begin clear.
-        foreach (var f in new FlagDef[] { Flags.SawLaptopTaken, Flags.SawWrongUniform, Flags.SawCarPlate, Flags.RanAtAll, Flags.VaultedFences,
+        foreach (var f in new FlagDef[] { Flags.SawLaptopTaken, Flags.SawNoRadio, Flags.SawCarPlate, Flags.RanAtAll, Flags.VaultedFences,
                      Flags.KnockedBins, Flags.TriggeredSecurityLight, Flags.CrossedHighStreet, Flags.ClimbedScaffolding, Flags.EnteredUnderpass,
                      Flags.CrossedRailwayBridge, Flags.WentTrackside, Flags.HidInBins, Flags.TimeSurvived })
             GameState.SetRaw(f, f.Default);

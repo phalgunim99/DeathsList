@@ -107,7 +107,8 @@ public static class Flags
 
     // Prologue chase: the three sightings (read much later, in the prison). Nothing on screen acknowledges them.
     public static readonly BoolFlag SawLaptopTaken = new BoolFlag("saw_laptop_taken");
-    public static readonly BoolFlag SawWrongUniform = new BoolFlag("saw_wrong_uniform");
+    /// <summary>He got a close look at one of them and there was no radio on his chest: no police officer is ever without one.</summary>
+    public static readonly BoolFlag SawNoRadio = new BoolFlag("saw_no_radio");
     public static readonly BoolFlag SawCarPlate = new BoolFlag("saw_car_plate");
 
     // Prologue chase: the flight record, set silently as things happen.
@@ -129,7 +130,7 @@ public static class Flags
         ReadLaptop, MarginCount, ReadAllTransferPages, OpenedAllCasePages, Marked847, ToldDekker, Route,
         ReadCorranForms, ComparedBills, FollowedLedger, ReadRedFolder, HasDoorLog, HasMat, Tried4Angles,
         LeftCellHouse, HasTransferPapers, Escaped,
-        SawLaptopTaken, SawWrongUniform, SawCarPlate,
+        SawLaptopTaken, SawNoRadio, SawCarPlate,
         RanAtAll, VaultedFences, KnockedBins, TriggeredSecurityLight, CrossedHighStreet, ClimbedScaffolding,
         EnteredUnderpass, CrossedRailwayBridge, WentTrackside, HidInBins, TimeSurvived,
     };
