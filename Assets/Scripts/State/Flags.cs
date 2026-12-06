@@ -105,6 +105,10 @@ public static class Flags
     /// <summary>Beat 3: the player reached the gate carrying the papers. The run is over.</summary>
     public static readonly BoolFlag Escaped = new BoolFlag("escaped");
 
+    // Prologue comic.
+    /// <summary>Times the player clicked Elena's laptop in panel 06 (each shows panel 07). Never shown.</summary>
+    public static readonly CounterFlag PrologueLaptopAttempts = new CounterFlag("prologue_laptop_attempts", 0, 0);
+
     // Prologue chase: the three sightings (read much later, in the prison). Nothing on screen acknowledges them.
     public static readonly BoolFlag SawLaptopTaken = new BoolFlag("saw_laptop_taken");
     /// <summary>He got a close look at one of them and there was no radio on his chest: no police officer is ever without one.</summary>
@@ -130,6 +134,7 @@ public static class Flags
         ReadLaptop, MarginCount, ReadAllTransferPages, OpenedAllCasePages, Marked847, ToldDekker, Route,
         ReadCorranForms, ComparedBills, FollowedLedger, ReadRedFolder, HasDoorLog, HasMat, Tried4Angles,
         LeftCellHouse, HasTransferPapers, Escaped,
+        PrologueLaptopAttempts,
         SawLaptopTaken, SawNoRadio, SawCarPlate,
         RanAtAll, VaultedFences, KnockedBins, TriggeredSecurityLight, CrossedHighStreet, ClimbedScaffolding,
         EnteredUnderpass, CrossedRailwayBridge, WentTrackside, HidInBins, TimeSurvived,

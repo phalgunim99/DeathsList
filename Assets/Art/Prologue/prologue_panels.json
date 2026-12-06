@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "note": "Dialogue for the prologue comic. Lines are drawn as a Unity text layer over the panel image, never baked into the art. 'who' is CAPTION, ADRIAN or ELENA; 'off' means the speaker is off-frame. Lines within a panel appear one at a time, advanced by the same input that advances panels.",
+
+  "sequences": [
+    { "id": "prologue", "from": 1,  "to": 17, "next": "Prologue_Chase" },
+    { "id": "coda",     "from": 18, "to": 19, "next": "HMP_Blackridge_Compound" }
+  ],
+
+  "panels": [
+    { "n": 1, "image": "panel_01", "lines": [
+      { "who": "CAPTION", "text": "Thursday. 7:34 p.m." }
+    ]},
+
+    { "n": 2, "image": "panel_02", "lines": [
+      { "who": "ELENA",  "text": "I'm not asking you to do anything. I'm asking you to look at it." },
+      { "who": "ADRIAN", "off": true, "text": "I've looked at nine hundred of those." }
+    ]},
+
+    { "n": 3, "image": "panel_03", "lines": [
+      { "who": "ADRIAN", "text": "It's a transfer form, Elena. It's got a number on it and somebody's name and it goes in a box." },
+      { "who": "ELENA",  "off": true, "text": "Whose name?" }
+    ]},
+
+    { "n": 4, "image": "panel_04", "lines": [
+      { "who": "ELENA", "text": "That's all I'm asking. Whose name is on the last page." },
+      { "who": "ELENA", "text": "Because yours is." }
+    ]},
+
+    { "n": 5, "image": "panel_05", "lines": [
+      { "who": "ADRIAN", "text": "My name's on everything. That's the job. I sign what's put in front of me." },
+      { "who": "ELENA",  "text": "I know. That's what I'm worried about." }
+    ]},
+
+    { "n": 6, "image": "panel_06", "lines": [],
+      "comment": "No caption, no prompt text. Let the player work out they can click it.",
+      "interactive": {
+        "hotspot": "laptop screen",
+        "showsPanel": 7,
+        "returnsTo": 6,
+        "repeatable": true,
+        "countsInto": "prologue_laptop_attempts"
+      }
+    },
+
+    { "n": 7, "image": "panel_07",
+      "comment": "Shown on each click of the laptop, then returns to panel 6. One line per click, in order; the fifth click and every click after it shows nothing.",
+      "cyclingLines": [
+        { "who": "ADRIAN", "text": "Not now." },
+        { "who": "ADRIAN", "text": "I said not now." },
+        { "who": "ADRIAN", "text": "Elena." },
+        { "who": "ADRIAN", "text": "—" },
+        null
+      ]
+    },
+
+    { "n": 8, "image": "panel_08", "lines": [
+      { "who": "ELENA", "text": "You think it's going to be someone awful. A man in a car with an envelope." },
+      { "who": "ELENA", "text": "It's never that. It's a form, and eleven people who didn't read it." }
+    ]},
+
+    { "n": 9, "image": "panel_09", "lines": [
+      { "who": "ELENA",  "text": "...Adrian." },
+      { "who": "ADRIAN", "text": "I'm going out." }
+    ]},
+
+    { "n": 10, "image": "panel_10", "lines": [
+      { "who": "ELENA",  "text": "Don't be stupid about this." },
+      { "who": "ADRIAN", "text": "Not tonight, Elena." }
+    ]},
+
+    { "n": 11, "image": "panel_11", "lines": [
+      { "who": "CAPTION", "text": "7:55 p.m." }
+    ]},
+
+    { "n": 12, "image": "panel_12", "lines": [
+      { "who": "CAPTION", "text": "He walked for a while. No particular direction." }
+    ]},
+
+    { "n": 13, "image": "panel_13", "lines": [
+      { "who": "CAPTION", "text": "He paid cash. Nobody looked at him twice." },
+      { "who": "CAPTION", "text": "He got there a little after nine." }
+    ]},
+
+    { "n": 14, "image": "panel_14", "lines": [
+      { "who": "CAPTION", "text": "He thought about calling her." },
+      { "who": "CAPTION", "text": "She never called him." }
+    ]},
+
+    { "n": 15, "image": "panel_15", "lines": [
+      { "who": "CAPTION", "text": "Near midnight." },
+      { "who": "ADRIAN",  "text": "Elena?" }
+    ]},
+
+    { "n": 16, "image": "panel_16", "lines": [],
+      "holdExtraSeconds": 2.5,
+      "comment": "No caption. Silence. Hold longer than the others, then panel 17."
+    },
+
+    { "n": 17, "image": "panel_17", "lines": [],
+      "comment": "No caption. Last image before control hands over. Rain and footfalls, then live.",
+      "cutsToGameplay": true
+    },
+
+    { "n": 18, "image": "panel_18", "lines": [
+      { "who": "ADRIAN",  "text": "Her laptop's gone. It was on the table. It's gone." },
+      { "who": "CAPTION", "text": "It went on a list." }
+    ]},
+
+    { "n": 19, "image": "panel_19", "lines": [],
+      "holdExtraSeconds": 3.5,
+      "comment": "No dialogue over the panel. Hold on room tone, then black, then the cards.",
+      "endCards": [
+        { "text": "7:55 p.m.", "style": "bold" },
+        { "text": "According to the official record, nothing important happened after that.", "style": "italic" },
+        { "beat": 1.5 },
+        { "text": "Eight months later.", "style": "bold" }
+      ]
+    }
+  ]
+}

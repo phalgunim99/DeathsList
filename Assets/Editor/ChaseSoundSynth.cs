@@ -45,7 +45,39 @@ public static class ChaseSoundSynth
         return s;
     }
 
+    /// <summary>
+    /// The custody cell's room tone, for the last arrest panel (GameFlow): air handling and a low mains hum, nothing
+    /// else. Written on its own so the chase scene need not be rebuilt for it.
+    /// </summary>
+    public static AudioClip RoomTone(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        return Write(dir, "RoomTone_Cell", Loop(CellHum(8f, 41), 1f));
+    }
+
     // ---------------------------------------------------------------- generators
+
+    /// <summary>Dark, still air (heavily low-passed noise) under a 50 Hz hum and its first harmonics, barely moving.</summary>
+    static float[] CellHum(float seconds, int seed)
+    {
+        var r = new System.Random(seed);
+        int n = (int)(seconds * Rate);
+        var x = new float[n];
+        float lp = 0, lp2 = 0;
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)Rate;
+            float w = (float)(r.NextDouble() * 2 - 1);
+            lp += (w - lp) * 0.03f; lp2 += (lp - lp2) * 0.05f;
+            float air = lp2 * 6f;
+            float wobble = 1f + 0.08f * Mathf.Sin(2f * Mathf.PI * 0.13f * t);
+            float hum = (Mathf.Sin(2f * Mathf.PI * 50f * t) * 0.5f
+                       + Mathf.Sin(2f * Mathf.PI * 100f * t) * 0.3f
+                       + Mathf.Sin(2f * Mathf.PI * 150f * t) * 0.12f) * 0.35f * wobble;
+            x[i] = air * 0.65f + hum;
+        }
+        return Normalise(x, 0.5f);
+    }
 
     static float[] RainBed(float seconds)
     {

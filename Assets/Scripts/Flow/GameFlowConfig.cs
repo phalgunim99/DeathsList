@@ -15,13 +15,23 @@ public class GameFlowConfig : ScriptableObject
     public float titleFadeOut = 1.5f;
     [Tooltip("Black held after the title has gone, before the next scene.")]
     public float titleBeat = 0.4f;
-    [Tooltip("The prologue comic's slot: how long the (empty) placeholder holds.")]
-    public float comicHold = 2f;
     public float fadeUp = 1.5f;
 
     [Header("Chase to the prison")]
     [Tooltip("Black held after the arrest shot, while everything but the rain falls away.")]
     public float chaseEndHold = 2f;
+    [Tooltip("Comic panels shown after the arrest, over the rain, before the first card (panels 18 and 19).")]
+    public Sprite[] arrestPanels = new Sprite[0];
+    [Tooltip("The comic's text (prologue_panels.json), for the arrest panels' lines.")]
+    public TextAsset comicScript;
+    public TMPro.TMP_FontAsset comicFont;
+    [Tooltip("From this arrest panel on (0-based: 1 is panel 19, the custody cell) the rain fades out and only room tone is left.")]
+    public int roomTonePanel = 1;
+    [Tooltip("The cell's room tone: a faint interior hum (RoomTone_Cell).")]
+    public AudioClip roomTone;
+    [Range(0f, 1f)] public float roomToneVolume = 0.12f;
+    [Tooltip("Seconds for the rain to fade out (and the room tone in) as that panel comes up.")]
+    public float rainOutSeconds = 2f;
     public float cardFade = 0.8f;
     [TextArea] public string firstCard = "7:55 p.m.\nAccording to the official record, nothing important happened after that.";
     public float firstCardHold = 4f;

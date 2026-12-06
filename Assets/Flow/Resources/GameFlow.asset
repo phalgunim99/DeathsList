@@ -19,9 +19,17 @@ MonoBehaviour:
   - HMP_Blackridge_Compound
   titleFadeOut: 1.5
   titleBeat: 0.4
-  comicHold: 2
   fadeUp: 1.5
   chaseEndHold: 2
+  arrestPanels:
+  - {fileID: 21300000, guid: 92e77d9cd7a70474eac23d7822d8c196, type: 3}
+  - {fileID: 21300000, guid: a204a4b53974f47d6acbd76bb05995a3, type: 3}
+  comicScript: {fileID: 4900000, guid: 8899f50751f8e4e29b25bf97d6f1867a, type: 3}
+  comicFont: {fileID: 11400000, guid: 44231a2a6f6e647eca2044ba4e049c4f, type: 2}
+  roomTonePanel: 1
+  roomTone: {fileID: 8300000, guid: 01b17715a9a4441b6abf596bfe9279f5, type: 3}
+  roomToneVolume: 0.12
+  rainOutSeconds: 2
   cardFade: 0.8
   firstCard: '7:55 p.m.
 
