@@ -1,93 +1,123 @@
-# S1.A
+# Blackridge
 
+**One night to get out of a private prison, and every page you read costs time.**
 
+![Blackridge title screen](Screenshots/Title/title_blackridge.png)
 
-## Getting started
+Blackridge is a 3D stealth and investigation game made in Unity 6 for the Game Development course at TU Ilmenau
+(winter semester 2026/27). You play Adrian Vale, a former transport clerk serving time for his wife's murder.
+He has one night to escape HMP Blackridge before he disappears into the segregation unit. On the way he finds out
+that the forms he signed for eleven years helped the prison make people vanish.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+There is no combat. Adrian can only hide, listen, read and run.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+> **Status:** in development, due 4 February 2027. The prologue chase, the prison compound, stealth, the reading
+> system and a first playable escape work. The full five-level story is planned in the
+> [game design document](docs/GameDesignDocument.md).
 
-## Add your files
+## What is in the build
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+| Part | Scene | What you do |
+|---|---|---|
+| Title screen | `Title` | Rainy street, menu fades up from black |
+| Prologue comic | `PrologueComic` | Comic panels that set up the story |
+| Prologue chase | `Prologue_Chase` | Four minutes on foot through streets, gardens and scaffolding while four hunters close in |
+| The prison | `HMP_Blackridge_Compound` | Start in cell A1-04, get past the guards, find the transfer papers and reach the gate |
+
+![Inside the cell block](Screenshots/HMP_Blackridge_Compound/02_atrium_ground.png)
+
+## How it works
+
+**Stealth.** Each guard has an elliptical vision cone from eye height, an awareness level that rises over time and
+hearing. Walls and doors block sight; railings, fences and glass only reduce it. Dark zones shorten how far guards
+can see, and crouching makes the player harder to spot and quieter. Footsteps and thrown objects make noise that
+guards walk over to search. Sight checks are staggered and skipped when the player is out of range, to keep the cost
+low with many guards.
+
+![Crouched in the dark while a guard sweeps a torch](Screenshots/Character/02_crouched_cover_guard_torch.png)
+
+**Getting caught.** The first guard to reach full awareness triggers the catch. Nearby guards are alerted, everyone
+freezes for a moment so the player can see what happened, then the screen fades, the player is put back at the last
+checkpoint (or the cell) and every guard forgets them and returns to patrol.
+
+**Reading.** Documents open full screen, but the game never pauses: guards keep moving and the building stays audible,
+so reading can get you caught. Pages turn one at a time, and the game quietly records how long each page was open.
+Forms can be signed from any page by holding the interact key. The Papers screen (Tab) is the only inventory and
+never shows what you skipped.
+
+**Distractions.** Mugs and other small objects can be picked up and thrown at the crosshair. The first hit makes one
+noise, and guards in earshot go to look.
+
+**The chase.** In the prologue, four hunters work in waves: direct pursuit, then a search of the places nearby once
+line of sight is broken. Adrian has hidden stamina that you hear in his breathing. Sprint too long and he can only jog,
+slower than any of them.
+
+**The escape.** Three steps unlock in order: leave the cell house, get the transfer papers, reach the gate with them.
+Steps you have finished stay finished, even after being caught.
+
+## Tools built along the way
+
+- **Scene builders.** Editor menus under *Tools > Blackridge* rebuild the compound, the chase route, the title screen
+  and the cell spawn from code, so the scenes can be regenerated instead of edited by hand.
+- **Stealth debug overlay.** F1 shows who can see the player, the highest awareness, the noise radius, the player's
+  visibility and how many line-of-sight checks run per second.
+- **Performance probe.** Launch a build with `-perfprobe` and every 5 seconds it writes the scene, average FPS and the
+  worst frame to the player log. With `-perfprobe-autoplay` it also plays the game flow unattended, so performance
+  can be measured without a tester.
+
+  ```bash
+  open "Blackridge.app" --args -perfprobe -perfprobe-autoplay
+  ```
+
+![Stealth debug overlay](Screenshots/HMP_Blackridge_Compound/14_feedback_indicator.png)
+
+## Run it
+
+1. Install **Unity 6000.3.10f1** with Unity Hub. Other Unity 6 versions may work but are not tested.
+2. Clone this repository and add the folder in Unity Hub (*Add > Add project from disk*).
+3. Open `Assets/Scenes/Title.unity` and press Play.
+
+The project uses the Universal Render Pipeline (URP) and Cinemachine.
+
+## Controls
+
+| Action | Key |
+|---|---|
+| Move | W A S D |
+| Look | Mouse |
+| Sprint | Left Shift |
+| Crouch | C or Left Ctrl |
+| Switch first / third person | V |
+| Interact, take, read | E |
+| Sign a form | Hold E |
+| Papers | Tab |
+| Stealth debug overlay | F1 |
+| Menus | Mouse, or arrow keys and Enter |
+
+## Project layout
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.tu-ilmenau.de/FakWM/vwds/teaching/game-development/wise2026/s1.a.git
-git branch -M main
-git push -uf origin main
+Assets/Scripts/
+  Stealth/       guard perception, noise, catch and respawn
+  Reading/       document viewer, signing, marks, Papers screen
+  Chase/         prologue hunters, waves, stamina, chase audio and lighting
+  Core/          player controller, camera, input lock, run clock
+  Interaction/   doors, the interactor, throwable objects
+  State/         game flags, checkpoints, escape objectives
+  Level/         searchlights, stealth zones and routes
+  Menu/          title screen
+  Dev/           debug overlays and the performance probe
+Assets/Scenes/   Title, PrologueComic, Prologue_Chase, HMP_Blackridge_Compound
+docs/            game design document
+Screenshots/     captures from each scene
 ```
 
-## Integrate with your tools
+## Team and credits
 
-* [Set up project integrations](https://gitlab.tu-ilmenau.de/FakWM/vwds/teaching/game-development/wise2026/s1.a/-/settings/integrations)
+Group S1.A, Game Development course, TU Ilmenau, winter semester 2026/27. Lead developer: Phalguni Mishra.
 
-## Collaborate with your team
+The playable prisoner was assembled in Blender from two CC-BY base meshes: the body by **polyone** and the head by
+**DEGUIDER**.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+The repository is still called `DeathsList`, after the team's first game concept. Scripts from that prototype
+(`Hazards/`, `Replay/`) are still in the project.
